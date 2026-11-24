@@ -33,3 +33,156 @@
     margin-top: -5px;
   }
 }
+
+.cs_software_heading {
+  margin-bottom: 40px;
+}
+.cs_software_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 50px 90px;
+  @media (max-width: 1400px) {
+    grid-column-gap: 50px;
+  }
+  @media (max-width: 991px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.cs_software {
+  display: flex;
+  flex-direction: column;
+}
+.cs_software_thumb {
+  border: 1px solid #2f2f30;
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: all 0.4s ease;
+  }
+  &:hover img {
+    transform: scale(1.04);
+  }
+}
+.cs_software_title {
+  margin: 26px 0 10px;
+  a:hover {
+    color: var(--accent);
+  }
+}
+.cs_software_text {
+  margin-bottom: 24px;
+}
+.cs_software_links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: auto;
+  i {
+    margin-right: 10px;
+  }
+}
+
+.cs_carousel_head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 50px;
+  @media (max-width: 991px) {
+    margin-bottom: 30px;
+  }
+}
+.cs_carousel_nav {
+  display: flex;
+  gap: 12px;
+  button {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1.5px solid #3d3d3d;
+    background: transparent;
+    color: #fff;
+    font-size: 18px;
+    transition: all 0.3s ease;
+    &:hover:not(:disabled) {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--web-wash);
+    }
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+  }
+}
+.cs_carousel_track {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+  }
+  &.dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+    .cs_carousel_slide {
+      pointer-events: none;
+    }
+  }
+  @media (max-width: 575px) {
+    gap: 16px;
+  }
+}
+// same height for every design, natural width, so nothing is cropped
+.cs_portfolio.cs_carousel_slide {
+  flex: none;
+  max-width: 100%;
+  scroll-snap-align: start;
+  img {
+    display: block;
+    height: clamp(280px, 38vw, 540px);
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    -webkit-user-drag: none;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+  }
+  @media (max-width: 575px) {
+    max-width: 86vw;
+    img {
+      height: 78vw;
+      object-fit: cover;
+    }
+  }
+}
+.cs_carousel_progress {
+  height: 3px;
+  margin-top: 30px;
+  border-radius: 3px;
+  background-color: #2f2f30;
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background-color: var(--accent);
+  }
+}

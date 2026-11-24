@@ -1,0 +1,3 @@
+# Private originals and client source files: never publish (public repo).
+# The website only uses the optimized copies in assets/portfolio-web/.
+/assets/portfolio/

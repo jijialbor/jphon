@@ -52,6 +52,7 @@
     review();
     hobbleEffect();
     lightGallery();
+    carousel();
     particles();
     rippleInit();
     if ($.exists('.wow')) {
@@ -258,6 +259,99 @@
       });
     });
   }
+  /*--------------------------------------------------------------
+    Carousel
+  --------------------------------------------------------------*/
+  function carousel() {
+    document.querySelectorAll('.cs_carousel').forEach(function (root) {
+      var track = root.querySelector('.cs_carousel_track');
+      var prev = root.querySelector('.cs_carousel_prev');
+      var next = root.querySelector('.cs_carousel_next');
+      var bar = root.querySelector('.cs_carousel_progress span');
+      var slides = Array.prototype.slice.call(track.children);
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function max() {
+        return track.scrollWidth - track.clientWidth;
+      }
+      function positions() {
+        var first = slides[0].offsetLeft;
+        return slides.map(function (s) {
+          return Math.min(s.offsetLeft - first, max());
+        });
+      }
+      function update() {
+        var x = track.scrollLeft;
+        prev.disabled = x <= 2;
+        next.disabled = x >= max() - 2;
+        bar.style.width = Math.min(100, ((x + track.clientWidth) / track.scrollWidth) * 100) + '%';
+      }
+      function go(dir) {
+        var x = track.scrollLeft;
+        var p = positions();
+        var target =
+          dir > 0
+            ? p.filter(function (v) { return v > x + 5; })[0]
+            : p.filter(function (v) { return v < x - 5; }).pop();
+        if (target === undefined) return;
+        track.scrollTo({ left: target, behavior: calm ? 'auto' : 'smooth' });
+      }
+      prev.addEventListener('click', function () { go(-1); });
+      next.addEventListener('click', function () { go(1); });
+      track.addEventListener('keydown', function (e) {
+        if (e.target !== track) return;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          go(e.key === 'ArrowRight' ? 1 : -1);
+        }
+      });
+      track.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      window.addEventListener('load', update);
+      update();
+
+      // Drag with a mouse; touch screens already swipe natively
+      var startX = 0;
+      var startLeft = 0;
+      var down = false;
+      var moved = false;
+      track.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        down = true;
+        moved = false;
+        startX = e.clientX;
+        startLeft = track.scrollLeft;
+      });
+      window.addEventListener('mousemove', function (e) {
+        if (!down) return;
+        var dx = e.clientX - startX;
+        if (!moved && Math.abs(dx) < 6) return;
+        moved = true;
+        track.classList.add('dragging');
+        track.scrollLeft = startLeft - dx;
+      });
+      window.addEventListener('mouseup', function () {
+        if (!down) return;
+        down = false;
+        if (!moved) return;
+        var x = track.scrollLeft;
+        var nearest = positions().reduce(function (best, v) {
+          return Math.abs(v - x) < Math.abs(best - x) ? v : best;
+        });
+        track.scrollTo({ left: nearest, behavior: calm ? 'auto' : 'smooth' });
+        setTimeout(function () { track.classList.remove('dragging'); }, calm ? 0 : 400);
+      });
+      track.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      // a drag must not open the design
+      track.addEventListener('click', function (e) {
+        if (!moved) return;
+        moved = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+    });
+  }
+
   /*--------------------------------------------------------------
     9. particles
   --------------------------------------------------------------*/
