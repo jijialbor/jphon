@@ -128,7 +128,8 @@
 .pf_video.playing .pf_video_icon { opacity: 0; }
 
 /* live visuals: kept small, the full showcase is on Facebook */
-.pf_live { padding-top: 20px; }
+.pf_live {
+  scroll-margin-top: 110px; padding-top: 20px; }
 .pf_live_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
 .pf_btn_icon { margin-right: 10px; }
 .pf_live_row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
