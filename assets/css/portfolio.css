@@ -204,3 +204,12 @@ html.pf_lock { overflow: hidden; }
   .pf_card_img img,
   .pf_live_item img { transition: none; }
 }
+
+/* Galaxy background (moon.css, galaxy.js), also behind an open project */
+@media (min-width: 1600px) {
+  .pf_page .container { max-width: 1504px; }
+}
+.pf_js .pf_page .pf_panel { background-color: transparent; }
+.pf_lock .pf_page > header,
+.pf_lock .pf_page > main,
+.pf_lock .pf_page > footer { opacity: 0; } /* already inert, see portfolio.js */

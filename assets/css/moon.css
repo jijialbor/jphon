@@ -36,7 +36,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  overflow: hidden;
+  overflow: visible; /* the glow flows into the next section; the page clips its sides */
   min-height: max(100vh, calc(var(--moon) * 0.84 + 140px));
   padding: 110px 0 40px;
 }
