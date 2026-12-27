@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="assets/css/lightgallery.min.css">
   <link rel="stylesheet" href="assets/css/style.css?v=5">
   <!-- Raise every ?v= number below when these files change, so browsers never mix old and new ones -->
-  <link rel="stylesheet" href="assets/css/moon.css?v=5">
+  <link rel="stylesheet" href="assets/css/moon.css?v=6">
 </head>
 
 <body class="cs_galaxy_page">
@@ -60,41 +60,97 @@
   <!-- End Header Section -->
 
   <!-- Start Moon Section -->
-  <section class="cs_moon" id="home" data-maps="assets/js/moon-maps.js?v=4">
-    <div class="container">
-      <div class="cs_moon_text">
-        <p class="cs_fs_28 cs_secondary_color mb-0">Hi There, I am</p>
-        <h1 class="cs_moon_name">Jephone <br>Albor</h1>
-        <p class="cs_moon_roles">GRAPHIC DESIGNER • VJ • SOCIAL MEDIA MANAGER</p>
-        <a href="#journey" class="cs_btn cs_style_1 cs_type_2 cs_radius_15">Start the Journey</a>
-      </div>
-      <div class="cs_moon_stage" role="img" aria-label="The moon, drag to turn it">
-        <canvas class="cs_moon_gl"></canvas>
-      </div>
+  <section class="cs_moon" id="home" data-maps="assets/js/moon-maps.js?v=5"
+    data-maps-hd="assets/js/moon-maps-hd.js?v=1">
+    <div class="cs_moon_view">
+      <canvas class="cs_moon_gl"></canvas>
+      <div class="cs_moon_stage" role="img" aria-label="The moon, drag to turn it"></div>
     </div>
   </section>
   <!-- End Moon Section -->
+
+  <!-- Start About Section -->
+  <section class="cs_ternary_bg" id="about">
+    <div class="cs_height_145 cs_height_lg_70"></div>
+    <div class="container">
+      <div class="cs_section_heading cs_style_1 text-center">
+        <p class="cs_section_subtitle cs_accent_color cs_mb_16 cs_pop cs_pop_zoom">About Me</p>
+        <h2 class="cs_section_title cs_fs_67 mb-0 cs_pop cs_pop_zoom">Unveiling the <br>Layers of My Story</h2>
+      </div>
+      <div class="cs_height_95 cs_height_lg_50"></div>
+      <div class="row align-items-center cs_gap_y_50">
+        <div class="col-lg-5">
+          <div class="cs_pr_100 cs_pop cs_pop_slide">
+            <div class="cs_video_block cs_style_1 position-relative">
+              <img src="assets/img/about.webp" alt="Jephone Albor" width="591" height="700" loading="lazy"
+                decoding="async">
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="cs_about_info">
+            <p class="cs_fs_28 cs_secondary_color mb-0 cs_pop">Hi There, I am</p>
+            <h1 class="cs_intro_name cs_pop">Jephone Albor</h1>
+            <p class="cs_intro_roles cs_pop">GRAPHIC DESIGNER • VJ • SOCIAL MEDIA MANAGER</p>
+            <p class="cs_mb_38 cs_pop">I aim to work with a dedicated and driven team where
+              I can apply my creative and technical skills, continue to grow professionally, and contribute meaningfully
+              to the success of the company. I also hope to collaborate, learn from others, and offer support to my
+              teammates as we work toward common goals.</p>
+            <ul class="cs_list cs_style_2 cs_mp_0">
+              <li class="cs_pop cs_pop_zoom">
+                <h2 class="cs_fs_67">06+</h2>
+                <p class="mb-0">Years Experience</p>
+              </li>
+              <li class="cs_pop cs_pop_zoom">
+                <h2 class="cs_fs_67">190</h2>
+                <p class="mb-0">Works to Explore</p>
+              </li>
+              <li class="cs_pop cs_pop_zoom">
+                <h2 class="cs_fs_67">10</h2>
+                <p class="mb-0">Brands Designed For</p>
+              </li>
+            </ul>
+            <div class="cs_height_37 cs_height_lg_30"></div>
+            <div class="cs_gradient_seperator cs_pop"></div>
+            <div class="cs_height_33 cs_height_lg_30"></div>
+            <ul class="cs_list cs_style_3 cs_mp_0 cs_pop">
+              <li>Email : <a href="mailto:jephonealbor19@gmail.com">jephonealbor19@gmail.com</a></li>
+              <li>Phone : <a href="tel:+639946674407">+63 994-667-4407</a></li>
+              <li>Location : Philippines</li>
+            </ul>
+            <div class="cs_height_37 cs_height_lg_30"></div>
+            <div class="cs_intro_btns cs_pop">
+              <a href="#journey" class="cs_btn cs_style_1 cs_type_2 cs_radius_15">Start the Journey</a>
+              <a href="clients.html" class="cs_btn cs_style_1 cs_radius_15">See Clients and Projects</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cs_height_150 cs_height_lg_80"></div>
+  </section>
+  <!-- End About Section -->
 
   <!-- Start Journey Section: every category is a galaxy, every <li> below is a star in it -->
   <section class="cs_journey" id="journey">
     <span class="cs_journey_anchor" id="resume"></span><!-- keeps the Resume menu link working -->
     <div class="container">
       <div class="cs_journey_head">
-        <p class="cs_section_subtitle cs_accent_color cs_mb_16">My CV</p>
-        <h2 class="cs_section_title cs_fs_67 mb-0">Explore my journey</h2>
-        <p class="cs_journey_hint">Academic knowledge and hands-on expertise. Pick a star, or drag to turn the galaxy.</p>
+        <p class="cs_section_subtitle cs_accent_color cs_mb_16 cs_pop">My CV</p>
+        <h2 class="cs_section_title cs_fs_67 mb-0 cs_pop">Explore my journey</h2>
+        <p class="cs_journey_hint cs_pop">Academic knowledge and hands-on expertise. Pick a star, or drag to turn the galaxy.</p>
       </div>
       <div class="cs_map_stage" role="group" aria-label="Galaxy of CV entries">
         <canvas class="cs_map_gl" aria-hidden="true"></canvas>
         <canvas class="cs_map_path" aria-hidden="true"></canvas>
       </div>
       <div class="cs_journey_body">
-        <div class="cs_journey_tabs" role="group" aria-label="Choose a galaxy">
+        <div class="cs_journey_tabs cs_pop" role="group" aria-label="Choose a galaxy">
           <button type="button" data-group="experience" aria-pressed="true">Experience</button>
           <button type="button" data-group="education" aria-pressed="false">Education</button>
           <button type="button" data-group="software" aria-pressed="false">Software</button>
         </div>
-        <ul class="cs_journey_sites">
+        <ul class="cs_journey_sites cs_pop">
           <li data-group="experience" data-label="Eigital">
             <p class="cs_journey_date">Feb 2025 - Nov 2025</p>
             <h3 class="cs_fs_37">Eigital</h3>
@@ -154,77 +210,22 @@
             <a href="https://jijialbor.github.io/MultiAngle-Studio/" target="_blank" rel="noopener" class="cs_text_btn">Visit website</a>
           </li>
         </ul>
-        <div class="cs_journey_nav">
+        <div class="cs_journey_nav cs_pop">
           <button type="button" class="cs_journey_prev" aria-label="Previous star"><i
               class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
           <span class="cs_journey_count"></span>
           <button type="button" class="cs_journey_next" aria-label="Next star"><i
               class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
-        <a href="https://drive.google.com/uc?export=download&id=1yhw7jV9pEDsc4CkMQFTdEkSZBuN59K2y"
-          class="cs_btn cs_style_1 cs_type_2 cs_radius_15 cs_journey_download">Download Resume</a>
+        <div class="cs_journey_download cs_pop">
+          <a href="https://drive.google.com/uc?export=download&id=1yhw7jV9pEDsc4CkMQFTdEkSZBuN59K2y"
+            class="cs_btn cs_style_1 cs_type_2 cs_radius_15">Download Resume</a>
+        </div>
         <p class="cs_journey_status" role="status"></p>
       </div>
     </div>
   </section>
   <!-- End Journey Section -->
-
-  <!-- Start About Section -->
-  <section class="cs_ternary_bg" id="about">
-    <div class="cs_height_145 cs_height_lg_70"></div>
-    <div class="container">
-      <div class="cs_section_heading cs_style_1 text-center">
-        <p class="cs_section_subtitle cs_accent_color cs_mb_16 wow fadeInUp" data-wow-duration="0.8s"
-          data-wow-delay="0.2s">About Me</p>
-        <h2 class="cs_section_title cs_fs_67 mb-0">Unveiling the <br>Layers of My Story</h2>
-      </div>
-      <div class="cs_height_95 cs_height_lg_50"></div>
-      <div class="row align-items-center cs_gap_y_50">
-        <div class="col-lg-5">
-          <div class="cs_pr_100 wow fadeIn" data-wow-duration="0.8s" data-wow-delay="0.2s">
-            <div class="cs_video_block cs_style_1 position-relative">
-              <img src="assets/img/about.webp" alt="Jephone Albor" width="591" height="700" loading="lazy"
-                decoding="async">
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-7">
-          <div class="cs_about_info">
-            <p class="cs_mb_38">Hello, I am Jephone Jezeel R. Albor I aim to work with a dedicated and driven team where
-              I can apply my creative and technical skills, continue to grow professionally, and contribute meaningfully
-              to the success of the company. I also hope to collaborate, learn from others, and offer support to my
-              teammates as we work toward common goals.</p>
-            <ul class="cs_list cs_style_2 cs_mp_0">
-              <li>
-                <h2 class="cs_fs_67">06+</h2>
-                <p class="mb-0">Years Experience</p>
-              </li>
-              <li>
-                <h2 class="cs_fs_67">190</h2>
-                <p class="mb-0">Works to Explore</p>
-              </li>
-              <li>
-                <h2 class="cs_fs_67">10</h2>
-                <p class="mb-0">Brands Designed For</p>
-              </li>
-            </ul>
-            <div class="cs_height_37 cs_height_lg_30"></div>
-            <div class="cs_gradient_seperator"></div>
-            <div class="cs_height_33 cs_height_lg_30"></div>
-            <ul class="cs_list cs_style_3 cs_mp_0">
-              <li>Email : <a href="mailto:jephonealbor19@gmail.com">jephonealbor19@gmail.com</a></li>
-              <li>Phone : <a href="tel:+639946674407">+63 994-667-4407</a></li>
-              <li>Location : Philippines</li>
-            </ul>
-            <div class="cs_height_37 cs_height_lg_30"></div>
-            <a href="clients.html" class="cs_btn cs_style_1 cs_radius_15">See Clients and Projects</a>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="cs_height_150 cs_height_lg_80"></div>
-  </section>
-  <!-- End About Section -->
 
   <section>
     <div class="cs_height_80 cs_height_lg_40"></div>
@@ -538,9 +539,9 @@
   <script src="assets/js/gsap.min.js"></script>
   <script src="assets/js/main.js?v=4"></script>
   <script src="assets/js/galaxy.js?v=4"></script>
-  <script src="assets/js/turntable.js?v=4"></script>
-  <script src="assets/js/moon.js?v=4"></script>
-  <script src="assets/js/journey.js?v=4"></script>
+  <script src="assets/js/turntable.js?v=5"></script>
+  <script src="assets/js/moon.js?v=5"></script>
+  <script src="assets/js/journey.js?v=5"></script>
 </body>
 
 </html>

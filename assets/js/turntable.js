@@ -1,12 +1,29 @@
 /*
   Shared by the moon (moon.js) and the CV galaxies (journey.js):
   drag to turn with a mouse or finger, a little spin after letting go, and
-  smooth turns to a chosen angle.
+  smooth turns to a chosen angle. Also lets the text parts of a section (.cs_pop)
+  arrive one after another.
 */
 (function () {
   'use strict';
 
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Returns show(on): parts that are on screen get .is_in in turn, or all lose it
+  window.jphonReveal = function (section) {
+    var parts = [].slice.call(section.querySelectorAll('.cs_pop'));
+    var next = 0; // when the next part may arrive
+    return function (on) {
+      var now = performance.now();
+      parts.forEach(function (part) {
+        if (part.classList.contains('is_in') === on) return;
+        if (on && part.getBoundingClientRect().top > window.innerHeight * 0.95) return;
+        next = on ? Math.max(now, next + 170) : 0;
+        part.style.transitionDelay = on ? Math.round(next - now) + 'ms' : '';
+        part.classList.toggle('is_in', on);
+      });
+    };
+  };
 
   // options: yaw, pitch, minPitch, maxPitch, reach() = pixels per radian, wake()
   window.jphonTurntable = function (stage, options) {

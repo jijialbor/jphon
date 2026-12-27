@@ -29,50 +29,116 @@
   height: 100%;
 }
 
-/* Moon */
+/* Moon: alone in the middle of the screen */
 .cs_moon {
-  /* stage width; the moon fills 84% of it and fits between the menu and the fold */
-  --moon: min(64vw, max(calc((100vh - 140px) / 0.84), 860px));
+  /* stage width; the moon fills 84% of it and nearly covers the screen */
+  --moon: max(min(220vh, 110vw), 125vh);
   position: relative;
+}
+.cs_moon_view {
+  position: sticky;
+  top: 0;
   display: flex;
   align-items: center;
-  overflow: visible; /* the glow flows into the next section; the page clips its sides */
-  min-height: max(100vh, calc(var(--moon) * 0.84 + 140px));
-  padding: 110px 0 40px;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
 }
-.cs_moon .container {
+/* Keeps the menu readable over the bright moon */
+.cs_moon_view::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 170px;
+  background: linear-gradient(rgba(11, 12, 16, 0.94) 0%, rgba(11, 12, 16, 0.86) 35%, rgba(11, 12, 16, 0.58) 60%, rgba(11, 12, 16, 0.2) 83%, rgba(11, 12, 16, 0) 100%);
+  pointer-events: none;
+}
+.cs_moon_stage {
   position: relative;
+  flex: none;
+  width: var(--moon);
+  aspect-ratio: 1;
 }
-/* Menu, name, moon and galaxy share the same left and right edges */
+/* Menu and galaxy share the same left and right edges */
 @media (min-width: 1600px) {
   .cs_galaxy_page .cs_main_header .container,
-  .cs_moon .container,
   .cs_journey .container {
     max-width: 1504px;
   }
 }
-.cs_moon_text {
-  position: relative;
-  z-index: 2;
-  max-width: min(460px, 34vw);
+
+/* Scrolling sends the moon away while it stays in the middle (moon.js adds
+   .flies). About Me lies over the end of that trip and pops out of the moon
+   once it is far enough (.is_far). */
+@media (prefers-reduced-motion: no-preference) {
+  .cs_moon.flies {
+    height: 175vh;
+  }
+  .cs_moon.flies + #about {
+    position: relative;
+    z-index: 1;
+    margin-top: -100vh;
+  }
+  .cs_moon.flies .cs_moon_stage {
+    transition: opacity 0.45s ease;
+  }
+  .cs_moon.is_far .cs_moon_stage,
+  .cs_moon.is_far .cs_moon_gl {
+    opacity: 0;
+    transition-duration: 0.45s;
+  }
+  .cs_moon.is_far .cs_moon_stage {
+    pointer-events: none;
+  }
+  .cs_moon.flies:not(.is_far) + #about {
+    pointer-events: none;
+  }
+  /* its parts arrive one after another (.is_in, moon.js sets the delays) */
+  .cs_moon.flies + #about .cs_pop {
+    transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1);
+  }
+  .cs_moon.flies + #about .cs_pop_slide {
+    transition: opacity 0.7s ease, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cs_journey.is_ready .cs_pop {
+    transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .cs_journey.is_ready .cs_pop:not(.is_in) {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+  .cs_moon.flies + #about .cs_pop:not(.is_in) {
+    opacity: 0;
+    transform: translateY(50px);
+    transition-duration: 0.25s;
+  }
+  .cs_moon.flies + #about .cs_pop_zoom:not(.is_in) {
+    transform: scale(0.4);
+  }
+  .cs_moon.flies + #about .cs_pop_slide:not(.is_in) {
+    transform: translateX(-45vw);
+  }
 }
-.cs_moon_name {
-  margin: 4px 0 18px;
-  font-size: clamp(54px, 6.4vw, 100px);
-  line-height: 1.05;
+
+/* Introduction in About Me */
+.cs_intro_name {
+  margin: 4px 0 12px;
+  font-size: clamp(38px, 5vw, 76px);
+  line-height: 1.1;
 }
-.cs_moon_roles {
-  margin: 0 0 36px;
+.cs_intro_roles {
+  margin: 0 0 28px;
   font-size: 18px;
 }
-.cs_moon_stage {
-  position: absolute;
-  top: 50%;
-  right: calc(16px - var(--moon) * 0.08);
-  width: var(--moon);
-  transform: translateY(-50%);
-  aspect-ratio: 1;
+.cs_intro_btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
 }
+
 .cs_moon_stage,
 .cs_map_stage {
   cursor: grab;
@@ -93,7 +159,7 @@
   background: radial-gradient(circle at 32% 30%, #8d8f92, #45474a 45%, #17181a 78%);
   transition: opacity 0.8s ease;
 }
-.cs_moon_stage.has_moon::before {
+.has_moon .cs_moon_stage::before {
   opacity: 0;
 }
 .cs_moon_gl,
@@ -108,6 +174,8 @@
   pointer-events: none;
 }
 .cs_moon_gl {
+  height: 100vh;
+  height: 100lvh; /* also behind a phone's hiding address bar */
   opacity: 0;
   transition: opacity 0.8s ease;
 }
@@ -343,26 +411,9 @@
   }
 }
 @media (max-width: 991px) {
-  .cs_moon {
-    --moon: min(116vw, 860px);
-    display: block;
-    min-height: 0;
-    padding: 120px 0 30px;
-  }
-  .cs_moon_text,
   .cs_journey_head,
   .cs_journey_body {
     max-width: none;
-  }
-  .cs_moon_roles {
-    margin-bottom: 26px;
-  }
-  .cs_moon_stage {
-    position: relative;
-    top: auto;
-    right: auto;
-    margin-left: calc(50% - var(--moon) / 2);
-    transform: none;
   }
   .cs_journey {
     min-height: 0;
@@ -396,6 +447,12 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* the moon scrolls off with the page here, so it ends softly */
+  .cs_moon_view {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 72%, transparent);
+            mask-image: linear-gradient(#000 72%, transparent);
+  }
   .cs_moon *,
   .cs_moon *::before,
   .cs_journey *,

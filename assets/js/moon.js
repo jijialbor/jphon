@@ -1,6 +1,8 @@
 /*
-  The moon that opens the homepage (#home): drag to turn it, sunlight follows the mouse.
-  Its maps are loaded only when the section is close.
+  The moon that opens the homepage (#home): drag to turn it, sunlight follows the mouse,
+  scrolling down sends it away into space until About Me pops up in its place,
+  scrolling up brings it back.
+  Its maps are loaded only when the section is close: small ones first, then sharp ones.
 */
 (function () {
   'use strict';
@@ -14,6 +16,9 @@
 
   var RADIUS = 0.42; // moon radius as a share of the stage width
   var size = 0; // stage width in CSS pixels
+  var near = 1; // size of the moon while it flies away, 1 = full
+  var ratio = 1; // canvas pixels per CSS pixel
+  var middle = { x: 0, y: 0 }; // of the moon, in CSS pixels on the canvas
   var visible = false;
   var frame = 0;
   var last = 0;
@@ -26,7 +31,7 @@
     pitch: 0.12,
     minPitch: -1.1,
     maxPitch: 1.1,
-    reach: function () { return size * RADIUS; },
+    reach: function () { return size * RADIUS * near; },
     wake: wake,
   });
   var greeted = false;
@@ -42,18 +47,45 @@
   }, { passive: true });
 
   /*------------------------------------------------------------
+    Scrolling away: 0 = right here, 1 = gone
+  ------------------------------------------------------------*/
+  var FAR = 0.7; // About Me pops up here
+  var away = 0;
+  var about = document.getElementById('about');
+  var reveal = window.jphonReveal(about); // its parts arrive one after another
+  root.classList.add('flies');
+
+  function leave() {
+    var top = root.getBoundingClientRect().top;
+    // the trip ends when About Me reaches the top of the screen
+    var trip = about.getBoundingClientRect().top - top;
+    var now = calm.matches ? 0 : Math.max(0, Math.min(1, -top / trip));
+    reveal(now >= FAR);
+    if (now === away) return;
+    table.yaw += (now - away) * 1.6; // it turns as it goes
+    away = now;
+    near = 1 / (1 + 24 * away * away);
+    stage.style.transform = 'scale(' + near.toFixed(4) + ')';
+    wake();
+    root.classList.toggle('is_far', away >= FAR);
+  }
+  window.addEventListener('scroll', leave, { passive: true });
+  window.addEventListener('resize', leave);
+  leave();
+
+  /*------------------------------------------------------------
     WebGL moon
   ------------------------------------------------------------*/
   var VERTEX =
     '#version 300 es\n' +
-    'in vec2 p; out vec2 q; void main(){ q = p; gl_Position = vec4(p, 0., 1.); }';
+    'in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
 
   var FRAGMENT = [
     '#version 300 es',
     'precision highp float;',
-    'in vec2 q; out vec4 color;',
-    'uniform sampler2D albedo, relief;',
-    'uniform float radius, pixel;',
+    'out vec4 color;',
+    'uniform sampler2D albedo, east, north;',
+    'uniform vec3 place;', // middle and radius of the moon in canvas pixels
     'uniform vec3 light;',
     'const vec3 glowColor = vec3(.51, .94, 1.), ground = vec3(1., .985, .96);',
     'uniform vec4 turn;', // sin/cos of yaw, sin/cos of pitch
@@ -64,10 +96,11 @@
     '  return vec3(v.x * turn.y - v.z * turn.x, v.y, v.z * turn.y + v.x * turn.x);',
     '}',
     'void main(){',
-    '  vec2 s = q / radius;',
+    '  vec2 s = (gl_FragCoord.xy - place.xy) / place.z;',
     '  float d = length(s);',
+    '  if (d > 1.18) { color = vec4(0.); return; }',
     '  vec3 sun = normalize(light);',
-    '  float edge = 1. - smoothstep(1. - pixel, 1., d);',
+    '  float edge = 1. - smoothstep(1. - 1.6 / place.z, 1., d);',
     // soft halo, stronger on the sunlit side, gone before the canvas ends
     '  float side = .5 + .5 * dot(s / max(d, .001), sun.xy);',
     '  float halo = exp(-(max(d, 1.) - 1.) * 16.) * (.07 + .3 * side) * smoothstep(1.18, 1.05, d);',
@@ -79,11 +112,11 @@
     '  vec2 dx = dFdx(uv), dy = dFdy(uv);',
     '  dx.x -= round(dx.x); dy.x -= round(dy.x);', // no seam on the far side
     '  float a = textureGrad(albedo, uv, dx, dy).r;',
-    '  vec2 slope = (textureGrad(relief, uv, dx, dy).rg - .502) * 3.2;',
+    '  vec2 slope = (vec2(textureGrad(east, uv, dx, dy).r, textureGrad(north, uv, dx, dy).r) - .502) * 3.2;',
     '  slope *= smoothstep(.99, .86, abs(n.y));', // the map pinches at the poles
-    '  vec3 east = normalize(vec3(n.z, 0., -n.x) + vec3(1e-5, 0., 0.));',
-    '  vec3 north = cross(n, east);',
-    '  vec3 bump = normalize(n - east * slope.x - north * slope.y);',
+    '  vec3 toEast = normalize(vec3(n.z, 0., -n.x) + vec3(1e-5, 0., 0.));',
+    '  vec3 toNorth = cross(n, toEast);',
+    '  vec3 bump = normalize(n - toEast * slope.x - toNorth * slope.y);',
     '  float day = smoothstep(-.06, .22, dot(n, sunM));',
     '  float lit = max(dot(bump, sunM), 0.) * day;',
     '  a = pow(a, 1.35) * 1.75;',
@@ -97,6 +130,7 @@
 
   var gl = null;
   var uniforms = null;
+  var UNITS = ['albedo', 'east', 'north'];
   var maps = null; // decoded images, kept so a lost context can be rebuilt
 
   function shader(type, source) {
@@ -106,15 +140,25 @@
     return s;
   }
 
+  var textures = [];
+  var smooth = null; // keeps the slanted edges of the globe sharp
+
   function texture(unit, image) {
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    if (textures[unit]) gl.deleteTexture(textures[unit]);
+    textures[unit] = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (smooth) {
+      gl.texParameterf(gl.TEXTURE_2D, smooth.TEXTURE_MAX_ANISOTROPY_EXT,
+        Math.min(8, gl.getParameter(smooth.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    }
   }
 
   function buildMoon() {
@@ -136,21 +180,23 @@
     gl.enableVertexAttribArray(p);
     gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
     uniforms = {};
-    ['albedo', 'relief', 'radius', 'pixel', 'light', 'turn'].forEach(function (name) {
+    [].concat(UNITS, 'place', 'light', 'turn').forEach(function (name) {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
-    texture(0, maps.color);
-    texture(1, maps.relief);
-    gl.uniform1i(uniforms.albedo, 0);
-    gl.uniform1i(uniforms.relief, 1);
-    stage.classList.add('has_moon');
+    textures = [];
+    smooth = gl.getExtension('EXT_texture_filter_anisotropic');
+    UNITS.forEach(function (name, unit) {
+      gl.uniform1i(uniforms[name], unit);
+      texture(unit, maps[unit]);
+    });
+    root.classList.add('has_moon');
     wake();
   }
 
   glCanvas.addEventListener('webglcontextlost', function (e) {
     e.preventDefault();
     gl = null;
-    stage.classList.remove('has_moon');
+    root.classList.remove('has_moon');
   });
   glCanvas.addEventListener('webglcontextrestored', buildMoon);
 
@@ -163,28 +209,51 @@
     });
   }
 
+  // a script with images in it, so the page also works when opened from disk
+  function loadSet(url, name) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = url;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    }).then(function () {
+      var src = window[name];
+      delete window[name];
+      return Promise.all([image(src.color), image(src.east), image(src.north)]);
+    });
+  }
+
   function loadMaps() {
-    var script = document.createElement('script');
-    script.src = root.dataset.maps;
-    script.onload = function () {
-      var src = window.JPHON_MOON_MAPS;
-      Promise.all([image(src.color), image(src.relief)]).then(function (images) {
-        maps = { color: images[0], relief: images[1] };
-        delete window.JPHON_MOON_MAPS;
-        buildMoon();
-      }).catch(function (err) {
-        // the plain moon drawn in CSS stays
-        console.warn('Moon maps:', err);
-      });
-    };
-    document.head.appendChild(script);
+    loadSet(root.dataset.maps, 'JPHON_MOON_MAPS').then(function (images) {
+      maps = images;
+      buildMoon();
+      if (gl) sharpen();
+    }).catch(function (err) {
+      // the plain moon drawn in CSS stays
+      console.warn('Moon maps:', err);
+    });
+  }
+
+  // The sharp maps, unless the visitor saves data or the device is small on memory
+  function sharpen() {
+    var net = navigator.connection;
+    if ((net && net.saveData) || navigator.deviceMemory < 3 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 6144) return;
+    loadSet(root.dataset.mapsHd, 'JPHON_MOON_MAPS_HD').then(function (images) {
+      maps = images;
+      if (!gl) return; // buildMoon uses them when the context returns
+      images.forEach(function (img, unit) { texture(unit, img); });
+      root.classList.add('is_sharp');
+      wake();
+    }).catch(function (err) {
+      console.warn('Sharp moon maps:', err); // the small ones stay
+    });
   }
 
   function drawMoon() {
     if (!gl) return;
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-    gl.uniform1f(uniforms.radius, RADIUS * 2);
-    gl.uniform1f(uniforms.pixel, 2 / (glCanvas.width * RADIUS));
+    gl.uniform3f(uniforms.place, middle.x * ratio, glCanvas.height - middle.y * ratio, size * RADIUS * near * ratio);
     gl.uniform3f(uniforms.light, light[0], light[1], light[2]);
     gl.uniform4f(uniforms.turn, view.sy, view.cy, view.sp, view.cp);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -227,16 +296,24 @@
   }
 
   function resize() {
-    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
     size = stage.clientWidth;
-    // the maps hold no more detail than this, so spare the graphics card
-    glCanvas.width = glCanvas.height = Math.min(1700, Math.round(size * ratio));
+    middle.x = stage.offsetLeft + size / 2;
+    middle.y = stage.offsetTop + size / 2;
+    // one canvas pixel for every screen pixel, so nothing is stretched
+    glCanvas.width = Math.round(glCanvas.clientWidth * ratio);
+    glCanvas.height = Math.round(glCanvas.clientHeight * ratio);
     wake();
   }
 
   resize();
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
-  else window.addEventListener('resize', resize);
+  if (window.ResizeObserver) {
+    var watch = new ResizeObserver(resize);
+    watch.observe(stage);
+    watch.observe(glCanvas);
+  } else {
+    window.addEventListener('resize', resize);
+  }
 
   new IntersectionObserver(function (entries) {
     visible = entries[entries.length - 1].isIntersecting;
@@ -244,12 +321,12 @@
     wake();
   }).observe(stage);
 
-  var near = new IntersectionObserver(function (entries) {
+  var close = new IntersectionObserver(function (entries) {
     if (!entries.some(function (e) { return e.isIntersecting; })) return;
-    near.disconnect();
+    close.disconnect();
     // let the hero photo and page load first
     if (document.readyState === 'complete') loadMaps();
     else window.addEventListener('load', loadMaps);
   }, { rootMargin: '600px 0px' });
-  near.observe(stage);
+  close.observe(stage);
 })();

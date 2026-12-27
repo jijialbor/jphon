@@ -24,6 +24,11 @@
   var CAMERA = 3.4; // distance, in galaxy radii
   var LEAVE = 520; // ms
   var ARRIVE = 1100;
+  // the first time on screen: the galaxy unwinds, then its CV stars light up in turn
+  var UNWIND = 2000;
+  var FIRST = 900; // the first star
+  var EACH = 260; // every next one
+  var LIGHT = 420; // one star lighting up
 
   // Path colour and star colours (core, arms, highlights) of each galaxy.
   // The button and label colours are in moon.css.
@@ -72,6 +77,7 @@
 
   var current = sites[0];
   var galaxy = current.group; // the galaxy on screen; follows current after the trip
+  var intro = calm.matches ? Infinity : -1; // ms since the opening began, -1 = still closed
   var trip = null; // { phase: 'leave' | 'arrive', time: ms since it began }
   var visible = false;
   var frame = 0;
@@ -83,7 +89,7 @@
   var small = false; // phone layout
   var unit = 1; // galaxy radius in CSS pixels
   var mouse = { x: 0, y: 0, toX: 0, toY: 0 };
-  var view = { sy: 0, cy: 1, sp: 0, cp: 1, zoom: 1, fade: 1 };
+  var view = { sy: 0, cy: 1, sp: 0, cp: 1, zoom: 1, fade: 1, wind: 0 };
 
   var table = window.jphonTurntable(stage, {
     yaw: facing(current) - 1.6,
@@ -101,6 +107,7 @@
 
   function select(site, silent) {
     current = site;
+    if (!silent) intro = Infinity; // no waiting for the opening
     var group = inGroup(site.group);
     sites.forEach(function (s) {
       s.el.classList.toggle('active', s === site);
@@ -231,12 +238,15 @@
   ------------------------------------------------------------*/
   var VERTEX = [
     '#version 300 es',
-    'in vec3 pos; in vec3 tint; in vec2 look;',
+    'in vec3 place; in vec3 tint; in vec2 look;',
     'uniform vec4 turn;', // sin/cos of yaw, sin/cos of pitch
     'uniform vec2 center, screen;',
+    'uniform float wind;', // how tightly the arms are still wound up
     'uniform vec4 lens;', // galaxy radius in pixels, camera, fade, pixel ratio
     'out vec4 color; out float soft;',
     'void main(){',
+    '  float a = wind / (length(place.xz) + .3), s = sin(a), c = cos(a);',
+    '  vec3 pos = vec3(place.x * c + place.z * s, place.y, place.z * c - place.x * s);',
     '  vec3 p = vec3(pos.x * turn.y + pos.z * turn.x, pos.y, pos.z * turn.y - pos.x * turn.x);',
     '  p = vec3(p.x, p.y * turn.w - p.z * turn.z, p.y * turn.z + p.z * turn.w);',
     '  float near = lens.y / max(.2, lens.y - p.z);',
@@ -285,10 +295,10 @@
       return;
     }
     gl.useProgram(program);
-    ['turn', 'center', 'screen', 'lens'].forEach(function (name) {
+    ['turn', 'center', 'screen', 'lens', 'wind'].forEach(function (name) {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
-    attributes = [['pos', 3, 0], ['tint', 3, 12], ['look', 2, 24]].map(function (a) {
+    attributes = [['place', 3, 0], ['tint', 3, 12], ['look', 2, 24]].map(function (a) {
       var where = gl.getAttribLocation(program, a[0]);
       gl.enableVertexAttribArray(where);
       return [where, a[1], a[2]];
@@ -325,6 +335,7 @@
     gl.uniform2f(uniforms.center, center.x * ratio, center.y * ratio);
     gl.uniform2f(uniforms.screen, glCanvas.width, glCanvas.height);
     gl.uniform4f(uniforms.lens, unit * view.zoom * ratio, CAMERA, view.fade, ratio);
+    gl.uniform1f(uniforms.wind, view.wind);
     gl.drawArrays(gl.POINTS, 0, STARS + CLOUDS + CORE);
   }
 
@@ -341,18 +352,26 @@
     };
   }
 
+  // 0 to 1: how far the nth star of the galaxy has lit up
+  function lit(n) {
+    return Math.max(0, Math.min(1, (intro - FIRST - n * EACH) / LIGHT));
+  }
+
   function drawPins() {
+    var group = inGroup(galaxy);
     sites.forEach(function (site) {
       var style = site.pin.style;
-      if (site.group !== galaxy || view.fade < 0.05) {
+      var on = lit(group.indexOf(site));
+      if (site.group !== galaxy || view.fade < 0.05 || !on) {
         style.visibility = 'hidden';
         return;
       }
       var at = project(site.angle, site.radius);
+      var pop = 1 + 2.7 * Math.pow(on - 1, 3) + 1.7 * Math.pow(on - 1, 2); // a little too big, then settles
       style.visibility = 'visible';
-      style.opacity = view.fade * (site === current ? 1 : 0.88 + 0.12 * at.z);
+      style.opacity = view.fade * on * (site === current ? 1 : 0.88 + 0.12 * at.z);
       style.zIndex = site === current ? 20 : Math.round(10 + at.z * 8);
-      style.transform = 'translate(' + at.x.toFixed(1) + 'px,' + at.y.toFixed(1) + 'px) scale(' + at.near.toFixed(3) + ')';
+      style.transform = 'translate(' + at.x.toFixed(1) + 'px,' + at.y.toFixed(1) + 'px) scale(' + (at.near * pop).toFixed(3) + ')';
       if (small) {
         // names sit under their star, nudged back when they would leave the screen
         var half = (site.name.offsetWidth * at.near) / 2 + 8;
@@ -376,6 +395,7 @@
     for (var i = 0; i < group.length - 1; i++) {
       for (var k = 1; k < DOTS; k++) {
         var t = k / DOTS;
+        if (!lit(i + t)) return void (path.globalAlpha = 1); // drawn from star to star
         var at = project(
           group[i].angle * (1 - t) + group[i + 1].angle * t,
           group[i].radius * (1 - t) + group[i + 1].radius * t);
@@ -414,6 +434,19 @@
         view.fade = Math.min(1, t * 2.5);
         if (t === 1) trip = null;
       }
+    }
+
+    view.wind = 0;
+    if (intro < 0) {
+      view.fade = 0;
+    } else if (intro !== Infinity) {
+      intro += dt * 1000;
+      var open = Math.min(1, intro / UNWIND);
+      var rest = Math.pow(1 - open, 3);
+      view.zoom *= 1 - 0.85 * rest;
+      view.fade *= Math.min(1, open * 2.5);
+      view.wind = rest * 2.6;
+      if (intro > Math.max(UNWIND, FIRST + EACH * sites.length + LIGHT)) intro = Infinity;
     }
 
     var before = table.yaw;
@@ -460,8 +493,30 @@
     wake();
   }
 
+  // Opens when the section is well on screen, closes again once it is below it
+  var reveal = window.jphonReveal(root);
+  function open() {
+    var top = root.getBoundingClientRect().top / window.innerHeight;
+    if (calm.matches) {
+      intro = Infinity;
+    } else if (top < 0.55) {
+      if (intro < 0) {
+        intro = 0;
+        table.yaw = facing(current) - 1.6;
+        table.goTo(facing(current), TILT);
+      }
+      reveal(true);
+    } else if (top >= 1) {
+      intro = -1;
+      reveal(false);
+    }
+  }
+  window.addEventListener('scroll', open, { passive: true });
+  window.addEventListener('resize', open);
+
   root.classList.add('is_ready');
   select(current, true);
+  open();
   resize();
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize', resize);
