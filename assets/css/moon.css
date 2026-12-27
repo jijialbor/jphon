@@ -1,0 +1,302 @@
+/* Interactive CV moon (homepage, #journey) */
+.cs_journey {
+  position: relative;
+  overflow: hidden;
+  padding: 100px 0;
+}
+.cs_journey_stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cs_journey_grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-areas: "head stage" "body stage";
+  grid-template-rows: auto 1fr;
+  gap: 32px 40px;
+}
+.cs_journey_head {
+  grid-area: head;
+  align-self: end;
+  padding-top: 24px;
+}
+.cs_journey_hint {
+  margin: 18px 0 0;
+  text-wrap: balance;
+  max-width: 420px;
+}
+.cs_journey_body {
+  grid-area: body;
+}
+
+/* Category buttons */
+.cs_journey_tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.cs_journey_tabs button {
+  padding: 9px 20px;
+  border: 1.5px solid #3d3d3d;
+  border-radius: 15px;
+  background-color: var(--web-wash);
+  color: var(--secondary);
+  font-size: 18px;
+  font-weight: 600;
+}
+.cs_journey_tabs button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.cs_journey_tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--web-wash);
+}
+
+/* Entries: a plain list without JavaScript, one at a time with it */
+.cs_journey_sites {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs_journey_sites > li {
+  margin-bottom: 30px;
+}
+.cs_journey_sites p {
+  margin: 0;
+}
+.cs_journey_sites h3 {
+  margin: 8px 0 10px;
+}
+.cs_journey_sites .cs_journey_date {
+  color: var(--accent);
+}
+.cs_journey_sites .cs_text_btn {
+  margin-top: 16px;
+  color: var(--primary);
+}
+.is_ready .cs_journey_sites {
+  display: grid;
+}
+.is_ready .cs_journey_sites > li {
+  grid-area: 1 / 1;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(12px);
+}
+.is_ready .cs_journey_sites > li.active {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.cs_journey_nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.cs_journey_nav button {
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid #3d3d3d;
+  border-radius: 50%;
+  background-color: var(--web-wash);
+  color: #fff;
+  font-size: 17px;
+}
+.cs_journey_nav button:hover {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--web-wash);
+}
+.cs_journey_count {
+  min-width: 56px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cs_journey:not(.is_ready) .cs_journey_tabs,
+.cs_journey:not(.is_ready) .cs_journey_nav,
+.cs_journey:not(.is_ready) .cs_journey_hint {
+  display: none;
+}
+.cs_journey_status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Moon */
+.cs_moon_stage {
+  grid-area: stage;
+  justify-self: end;
+  align-self: center;
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+          user-select: none;
+}
+.cs_moon_stage.dragging {
+  cursor: grabbing;
+}
+/* Simple moon shown while the maps load, and kept where WebGL is missing */
+.cs_moon_stage::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #8d8f92, #45474a 45%, #17181a 78%);
+  transition: opacity 0.8s ease;
+}
+.cs_moon_stage.has_moon::before {
+  opacity: 0;
+}
+.cs_moon_gl,
+.cs_moon_route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cs_moon_gl {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.has_moon .cs_moon_gl {
+  opacity: 1;
+}
+.cs_moon_route {
+  pointer-events: none;
+}
+
+/* Landing sites */
+.cs_moon_pin {
+  position: absolute;
+  top: -22px;
+  left: -22px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: none;
+}
+.cs_moon_dot {
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.55);
+  transition: inset 0.3s ease, background-color 0.3s ease;
+}
+.cs_moon_pin:hover .cs_moon_dot,
+.cs_moon_pin.active .cs_moon_dot {
+  inset: 14px;
+  background-color: var(--accent);
+}
+.cs_moon_pin.active .cs_moon_dot::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+.cs_moon_label {
+  position: absolute;
+  top: 50%;
+  left: 38px;
+  transform: translateY(-50%);
+  padding: 3px 10px;
+  border-radius: 7px;
+  background-color: rgba(17, 17, 17, 0.78);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.cs_moon_pin.flip .cs_moon_label {
+  right: 38px;
+  left: auto;
+}
+.cs_moon_pin.in_group .cs_moon_label,
+.cs_moon_pin:hover .cs_moon_label,
+.cs_moon_pin:focus-visible .cs_moon_label {
+  opacity: 1;
+}
+.cs_moon_pin.active {
+  z-index: 2;
+}
+.cs_moon_pin.active .cs_moon_label {
+  left: 46px;
+  background-color: var(--accent);
+  color: var(--web-wash);
+}
+.cs_moon_pin.active.flip .cs_moon_label {
+  right: 46px;
+  left: auto;
+}
+.cs_journey button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.cs_moon_pin:focus-visible {
+  border-radius: 50%;
+}
+
+@media (max-width: 991px) {
+  .cs_journey {
+    padding: 75px 0;
+  }
+  .cs_journey_grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "stage" "body";
+    grid-template-rows: none;
+    gap: 26px;
+  }
+  .cs_journey_head {
+    padding-top: 0;
+  }
+  .cs_moon_stage {
+    justify-self: center;
+    max-width: 560px;
+  }
+}
+@media (max-width: 575px) {
+  .cs_journey_tabs {
+    gap: 8px;
+  }
+  .cs_journey_tabs button {
+    padding: 9px 12px;
+    font-size: 15px;
+  }
+  .cs_moon_label {
+    font-size: 14px;
+    padding: 2px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs_journey *,
+  .cs_journey *::before {
+    transition: none !important;
+  }
+}

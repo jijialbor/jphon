@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="assets/css/animate.css">
   <link rel="stylesheet" href="assets/css/lightgallery.min.css">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/moon.css">
 </head>
 
 <body>
@@ -62,6 +63,7 @@
         <p class="cs_hero_subtitle cs_mb_52">GRAPHIC DESIGNER • VJ • SOCIAL MEDIA MANAGER</p>
         <div class="cs_hero_btns">
           <a href="portfolio.html" class="cs_btn cs_style_1 cs_radius_15">See Works</a>
+          <a href="#journey" class="cs_btn cs_style_1 cs_radius_15">Explore My CV</a>
         </div>
         <div class="cs_hero_icon cs_accent_color">
           <svg width="109" height="113" viewBox="0 0 109 113" fill="none" xmlns="http://www.w3.org/2000/svg"
@@ -123,6 +125,101 @@
     </div>
   </section>
   <!-- End Hero Section -->
+
+  <!-- Start Journey Section: interactive CV moon.
+       Each <li> below is a landing site; data-lat and data-lon place it on the moon. -->
+  <section class="cs_journey" id="journey" data-maps="assets/js/moon-maps.js">
+    <canvas class="cs_journey_stars" aria-hidden="true"></canvas>
+    <div class="container">
+      <div class="cs_journey_grid">
+        <div class="cs_journey_head">
+          <p class="cs_section_subtitle cs_accent_color cs_mb_16">Journey</p>
+          <h2 class="cs_section_title cs_fs_67 mb-0">My CV, mapped on the moon</h2>
+          <p class="cs_journey_hint">Drag the moon to turn it, then pick a landing site.</p>
+        </div>
+        <div class="cs_moon_stage" role="group" aria-label="Moon with CV landing sites">
+          <canvas class="cs_moon_gl" aria-hidden="true"></canvas>
+          <canvas class="cs_moon_route" aria-hidden="true"></canvas>
+        </div>
+        <div class="cs_journey_body">
+          <div class="cs_journey_tabs" role="group" aria-label="CV category">
+            <button type="button" data-group="experience" aria-pressed="true">Experience</button>
+            <button type="button" data-group="education" aria-pressed="false">Education</button>
+            <button type="button" data-group="software" aria-pressed="false">Software</button>
+          </div>
+          <ul class="cs_journey_sites">
+            <li data-group="experience" data-lat="32" data-lon="-20" data-label="Eigital">
+              <p class="cs_journey_date">Feb 2025 - Nov 2025</p>
+              <h3 class="cs_fs_37">Eigital</h3>
+              <p>Sr. Graphic Designer</p>
+            </li>
+            <li data-group="experience" data-lat="14" data-lon="8" data-label="Thirdverse">
+              <p class="cs_journey_date">Mar 2024 - Dec 2024</p>
+              <h3 class="cs_fs_37">Thirdverse</h3>
+              <p>Sr. Graphic Designer</p>
+            </li>
+            <li data-group="experience" data-lat="-2" data-lon="-26" data-label="Wise">
+              <p class="cs_journey_date">July 2022 - Feb 2024</p>
+              <h3 class="cs_fs_37">Wise Immigration &amp; Study Services</h3>
+              <p>Sr. Graphic Designer</p>
+            </li>
+            <li data-group="experience" data-lat="-19" data-lon="2" data-label="Paper &amp;">
+              <p class="cs_journey_date">Nov 2020 - May 2021</p>
+              <h3 class="cs_fs_37">Paper &amp;</h3>
+              <p>Graphic Artist</p>
+            </li>
+            <li data-group="experience" data-lat="-36" data-lon="-30" data-label="G-ecommerce">
+              <p class="cs_journey_date">May 2018 - Oct 2020</p>
+              <h3 class="cs_fs_37">G-ecommerce Service Inc.</h3>
+              <p>Customer Service Representative</p>
+            </li>
+            <li data-group="education" data-lat="24" data-lon="112" data-label="Asia for Christ">
+              <p class="cs_journey_date">2021 - 2024 Graduated</p>
+              <h3 class="cs_fs_37">Asia for Christ Theological School</h3>
+              <p>Theological</p>
+            </li>
+            <li data-group="education" data-lat="1" data-lon="136" data-label="Cebu Easter College">
+              <p class="cs_journey_date">2014 - 2018 Graduated</p>
+              <h3 class="cs_fs_37">Cebu Easter College</h3>
+              <p>Bachelor of Science in Information Technology</p>
+            </li>
+            <li data-group="education" data-lat="-22" data-lon="110" data-label="Britech College">
+              <p class="cs_journey_date">2013 Graduated</p>
+              <h3 class="cs_fs_37">Britech College</h3>
+              <p>Information Technology</p>
+            </li>
+            <li data-group="software" data-lat="24" data-lon="-138" data-label="Flow Presenter">
+              <p class="cs_journey_date">Church presentation software</p>
+              <h3 class="cs_fs_37">Flow Presenter</h3>
+              <p>Free software that helps churches, ministries and media teams present songs, screens and timers.</p>
+              <a href="https://jijialbor.github.io/Flow-Presenter/" target="_blank" rel="noopener" class="cs_text_btn">Visit website</a>
+            </li>
+            <li data-group="software" data-lat="1" data-lon="-112" data-label="Harmonia">
+              <p class="cs_journey_date">Android app</p>
+              <h3 class="cs_fs_37">Harmonia</h3>
+              <p>Free number chart app for worship teams. Change key with one tap, no internet needed.</p>
+              <a href="https://jijialbor.github.io/Harmonia/" target="_blank" rel="noopener" class="cs_text_btn">Visit website</a>
+            </li>
+            <li data-group="software" data-lat="-22" data-lon="-136" data-label="MultiAngle Studio">
+              <p class="cs_journey_date">Windows live production software</p>
+              <h3 class="cs_fs_37">MultiAngle Studio</h3>
+              <p>Switch cameras, track with AI, record, stream and play instant replays from one PC.</p>
+              <a href="https://jijialbor.github.io/MultiAngle-Studio/" target="_blank" rel="noopener" class="cs_text_btn">Visit website</a>
+            </li>
+          </ul>
+          <div class="cs_journey_nav">
+            <button type="button" class="cs_journey_prev" aria-label="Previous landing site"><i
+                class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+            <span class="cs_journey_count"></span>
+            <button type="button" class="cs_journey_next" aria-label="Next landing site"><i
+                class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <p class="cs_journey_status" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End Journey Section -->
 
   <!-- Start About Section -->
   <section class="cs_ternary_bg" id="about">
@@ -242,7 +339,7 @@
               </li>
               <li>
                 <p class="cs_mb_30 cs_mb_lg_15">May 2018 - Oct 2020</p>
-                <h3 class="cs_fs_28 cs_mb_11">G-ecommerce Servince Inc.</h3>
+                <h3 class="cs_fs_28 cs_mb_11">G-ecommerce Service Inc.</h3>
                 <p class="mb-0">Customer Service Representative</p>
               </li>
             </ul>
@@ -563,6 +660,7 @@
   <script src="assets/js/ripples.min.js"></script>
   <script src="assets/js/gsap.min.js"></script>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/moon.js"></script>
 </body>
 
 </html>
