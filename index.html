@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="assets/css/fontawesome.min.css">
   <link rel="stylesheet" href="assets/css/animate.css">
   <link rel="stylesheet" href="assets/css/lightgallery.min.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
   <!-- Raise every ?v= number below when these files change, so browsers never mix old and new ones -->
-  <link rel="stylesheet" href="assets/css/moon.css?v=3">
+  <link rel="stylesheet" href="assets/css/moon.css?v=4">
 </head>
 
 <body class="cs_galaxy_page">
@@ -59,10 +59,7 @@
   <!-- End Header Section -->
 
   <!-- Start Moon Section -->
-  <section class="cs_moon" id="home" data-maps="assets/js/moon-maps.js?v=3">
-    <div class="cs_moon_stage" role="img" aria-label="The moon, drag to turn it">
-      <canvas class="cs_moon_gl"></canvas>
-    </div>
+  <section class="cs_moon" id="home" data-maps="assets/js/moon-maps.js?v=4">
     <div class="container">
       <div class="cs_moon_text">
         <p class="cs_fs_28 cs_secondary_color mb-0">Hi There, I am</p>
@@ -70,17 +67,21 @@
         <p class="cs_moon_roles">GRAPHIC DESIGNER • VJ • SOCIAL MEDIA MANAGER</p>
         <a href="#journey" class="cs_btn cs_style_1 cs_type_2 cs_radius_15">Start the Journey</a>
       </div>
+      <div class="cs_moon_stage" role="img" aria-label="The moon, drag to turn it">
+        <canvas class="cs_moon_gl"></canvas>
+      </div>
     </div>
   </section>
   <!-- End Moon Section -->
 
   <!-- Start Journey Section: every category is a galaxy, every <li> below is a star in it -->
   <section class="cs_journey" id="journey">
+    <span class="cs_journey_anchor" id="resume"></span><!-- keeps the Resume menu link working -->
     <div class="container">
       <div class="cs_journey_head">
         <p class="cs_section_subtitle cs_accent_color cs_mb_16">My CV</p>
         <h2 class="cs_section_title cs_fs_67 mb-0">Explore my journey</h2>
-        <p class="cs_journey_hint">Pick a star, or drag to turn the galaxy.</p>
+        <p class="cs_journey_hint">Academic knowledge and hands-on expertise. Pick a star, or drag to turn the galaxy.</p>
       </div>
       <div class="cs_map_stage" role="group" aria-label="Galaxy of CV entries">
         <canvas class="cs_map_gl" aria-hidden="true"></canvas>
@@ -159,6 +160,8 @@
           <button type="button" class="cs_journey_next" aria-label="Next star"><i
               class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
+        <a href="https://drive.google.com/uc?export=download&id=1yhw7jV9pEDsc4CkMQFTdEkSZBuN59K2y"
+          class="cs_btn cs_style_1 cs_type_2 cs_radius_15 cs_journey_download">Download Resume</a>
         <p class="cs_journey_status" role="status"></p>
       </div>
     </div>
@@ -220,87 +223,15 @@
   </section>
   <!-- End About Section -->
 
-  <!-- Start Resume Seciton -->
-  <section id="resume">
-    <div class="cs_height_145 cs_height_lg_75"></div>
-    <div class="container">
-      <div class="cs_section_heading cs_style_2">
-        <div class="cs_section_heading_left">
-          <p class="cs_section_subtitle cs_accent_color cs_mb_16 wow fadeInLeft" data-wow-duration="0.8s"
-            data-wow-delay="0.2s">Resume</p>
-          <h2 class="cs_section_title cs_fs_67 mb-0">Academic knowledge and hands-on expertise</h2>
-        </div>
-        <div class="cs_section_heading_right">
-          <a href="https://drive.google.com/uc?export=download&id=1yhw7jV9pEDsc4CkMQFTdEkSZBuN59K2y"
-            class="cs_btn cs_style_1 cs_radius_15">Download Resume</a>
-        </div>
-      </div>
-      <div class="cs_height_95 cs_height_lg_50"></div>
-      <div class="row cs_gap_y_50">
-        <div class="col-lg-6">
-          <h3 class="cs_fs_37 cs_mb_66 cs_mb_lg_35">Education</h3>
-          <ul class="cs_list cs_style_1 cs_mp_0">
-            <li>
-              <p class="cs_mb_30 cs_mb_lg_15">2014 - 2018 Graduated</p>
-              <h3 class="cs_fs_28 cs_mb_11">Cebu Easter College</h3>
-              <p class="mb-0">Bachelor of Science In Information Technology</p>
-            </li>
-            <li>
-              <p class="cs_mb_30 cs_mb_lg_15">2013 - 2013 Graduated</p>
-              <h3 class="cs_fs_28 cs_mb_11">Britech College</h3>
-              <p class="mb-0">Information Technology</p>
-            </li>
-            <li>
-              <p class="cs_mb_30 cs_mb_lg_15">2021 - 2024 Graduated</p>
-              <h3 class="cs_fs_28 cs_mb_11">Asia for Christ Theological School</h3>
-              <p class="mb-0">Theological</p>
-            </li>
-          </ul>
-        </div>
-        <div class="col-lg-6">
-          <div class="cs_pl_100">
-            <h3 class="cs_fs_37 cs_mb_66 cs_mb_lg_35">Experience</h3>
-            <ul class="cs_list cs_style_1 cs_mp_0">
-              <li>
-                <p class="cs_mb_30 cs_mb_lg_15">Feb 2025 - Nov 2025</p>
-                <h3 class="cs_fs_28 cs_mb_11">Eigital</h3>
-                <p class="mb-0">Sr. Graphic Designer</p>
-              </li>
-              <li>
-                <p class="cs_mb_30 cs_mb_lg_15">Mar 2024 - Dec 2024</p>
-                <h3 class="cs_fs_28 cs_mb_11">Thirdverse</h3>
-                <p class="mb-0">Sr. Graphic Designer</p>
-              </li>
-              <li>
-                <p class="cs_mb_30 cs_mb_lg_15">July 2022 - Feb 2024</p>
-                <h3 class="cs_fs_28 cs_mb_11">Wise Immigration & Study Services</h3>
-                <p class="mb-0">Sr. Graphic Designer</p>
-              </li>
-              <li>
-                <p class="cs_mb_30 cs_mb_lg_15">Nov 2020 - May 2021</p>
-                <h3 class="cs_fs_28 cs_mb_11">Paper &</h3>
-                <p class="mb-0">Graphic Artist</p>
-              </li>
-              <li>
-                <p class="cs_mb_30 cs_mb_lg_15">May 2018 - Oct 2020</p>
-                <h3 class="cs_fs_28 cs_mb_11">G-ecommerce Service Inc.</h3>
-                <p class="mb-0">Customer Service Representative</p>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="cs_height_135 cs_height_lg_70"></div>
+  <section>
+    <div class="cs_height_80 cs_height_lg_40"></div>
     <div class="cs_moving_text_wrap cs_style_1 cs_fs_150 cs_bold">
       <div class="cs_moving_text_in">
         <div class="cs_moving_text">Navigating the Landscape of My Abilities</div>
         <div class="cs_moving_text">Navigating the Landscape of My Abilities </div>
       </div>
     </div>
-    <div class="cs_height_145 cs_height_lg_75"></div>
   </section>
-  <!-- End Resume Seciton -->
 
   <!-- Start Portfolio Section -->
   <section id="portfolio">
@@ -602,11 +533,11 @@
   <script src="assets/js/lightgallery.min.js"></script>
   <script src="assets/js/ripples.min.js"></script>
   <script src="assets/js/gsap.min.js"></script>
-  <script src="assets/js/main.js"></script>
-  <script src="assets/js/galaxy.js?v=3"></script>
-  <script src="assets/js/turntable.js?v=3"></script>
-  <script src="assets/js/moon.js?v=3"></script>
-  <script src="assets/js/journey.js?v=3"></script>
+  <script src="assets/js/main.js?v=4"></script>
+  <script src="assets/js/galaxy.js?v=4"></script>
+  <script src="assets/js/turntable.js?v=4"></script>
+  <script src="assets/js/moon.js?v=4"></script>
+  <script src="assets/js/journey.js?v=4"></script>
 </body>
 
 </html>

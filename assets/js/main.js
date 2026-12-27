@@ -111,9 +111,17 @@
     $window.scroll(function () {
       var windowTop = $window.scrollTop();
 
+      // ignore tiny movements, so the menu does not flicker
+      if (windowTop > 0 && Math.abs(windowTop - lastScrollTop) < 5) return;
+
       if (windowTop >= headerHeight) {
-        $header.addClass('cs_gescout_sticky');
-      } else {
+        if (!$header.hasClass('cs_gescout_sticky')) {
+          // starts hidden, without sliding through the page first
+          $header.css('transition', 'none').addClass('cs_gescout_sticky');
+          $header[0].getBoundingClientRect();
+          $header.css('transition', '');
+        }
+      } else if (windowTop <= 0) {
         $header.removeClass('cs_gescout_sticky');
         $header.removeClass('cs_gescout_show');
       }

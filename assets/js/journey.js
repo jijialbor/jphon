@@ -252,9 +252,13 @@
     '#version 300 es',
     'precision mediump float;',
     'in vec4 color; in float soft; out vec4 result;',
+    'uniform highp vec2 screen;',
     'void main(){',
     '  float d = min(1., length(gl_PointCoord - .5) * 2.);',
     '  float glow = soft > .5 ? (1. - d) * (1. - d) : 1. - d * d;',
+    // fades out before the section ends, so the galaxy is never cut off
+    '  float y = gl_FragCoord.y / screen.y;',
+    '  glow *= smoothstep(0., .14, y) * smoothstep(1., .88, y);',
     '  result = vec4(color.rgb * glow, 0.);', // adds light, never covers the sky
     '}',
   ].join('\n');
@@ -424,6 +428,9 @@
     var tilt = table.pitch + (still ? 0 : mouse.y * 0.18);
     view.sp = Math.sin(tilt);
     view.cp = Math.cos(tilt);
+    // seen from above the galaxy is taller: step back until its near edge fits
+    var reach = (1.15 * view.sp * CAMERA) / (CAMERA - 1.15 * view.cp);
+    view.zoom *= Math.min(1, (height - center.y) / (reach * unit));
 
     drawGalaxy();
     drawPath();
@@ -436,14 +443,20 @@
     width = stage.clientWidth;
     height = stage.clientHeight;
     var ratio = Math.min(window.devicePixelRatio || 1, 2);
-    glCanvas.width = pathCanvas.width = Math.round(width * ratio);
-    glCanvas.height = pathCanvas.height = Math.round(height * ratio);
+    pathCanvas.width = Math.round(width * ratio);
+    pathCanvas.height = Math.round(height * ratio);
+    // very large windows draw the glow a little smaller, to stay smooth
+    var glRatio = Math.min(ratio, Math.sqrt(1700000 / (width * height)));
+    glCanvas.width = Math.round(width * glRatio);
+    glCanvas.height = Math.round(height * glRatio);
     // beside the text on wide screens, centred between it on small ones
     var beside = window.matchMedia('(min-width: 992px)').matches;
     small = window.matchMedia('(max-width: 575px)').matches;
-    center.x = width * (beside ? 0.67 : 0.5);
     center.y = height * (beside ? 0.48 : 0.45);
-    unit = beside ? Math.min(width * 0.3, height * 0.6) : Math.min(width * 0.42, height * 0.6);
+    unit = beside ? Math.min(width * 0.28, height * 0.56) : Math.min(width * 0.42, height * 0.6);
+    // its right side lines up with the page content
+    var box = root.querySelector('.container').getBoundingClientRect();
+    center.x = beside ? box.right - 16 - unit : width / 2;
     wake();
   }
 

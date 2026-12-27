@@ -3065,8 +3065,26 @@ hr {
   -webkit-backdrop-filter: blur(5px);
           backdrop-filter: blur(5px);
 }
+/* No bar behind the menu: a soft shadow keeps it readable over bright images */
 .cs_gescout_sticky.cs_site_header.cs_style_1.cs_transparent_header {
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+  -webkit-box-shadow: none;
+          box-shadow: none;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 0 1px 12px rgba(0, 0, 0, 0.9);
+}
+.cs_gescout_sticky.cs_transparent_header .cs_site_branding img,
+.cs_gescout_sticky.cs_transparent_header .cs_menu_toggle {
+  -webkit-filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)) drop-shadow(0 1px 8px rgba(0, 0, 0, 0.7));
+          filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)) drop-shadow(0 1px 8px rgba(0, 0, 0, 0.7));
+}
+
+/* Hides when scrolling down, returns when scrolling up. Stays while the mobile
+   menu is open or a link in it has keyboard focus. */
+.cs_gescout_sticky:not(.cs_gescout_show):not(:has(.cs_nav_list.cs_active, :focus-visible)) {
+  -webkit-transform: translateY(-100%);
+          transform: translateY(-100%);
 }
 
 .cs_gescout_show {

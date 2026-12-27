@@ -31,13 +31,25 @@
 
 /* Moon */
 .cs_moon {
-  --moon: min(68vw, max(106vh, 900px)); /* stage width; the moon fills 84% of it */
+  /* stage width; the moon fills 84% of it and fits between the menu and the fold */
+  --moon: min(64vw, max(calc((100vh - 140px) / 0.84), 860px));
   position: relative;
   display: flex;
   align-items: center;
   overflow: hidden;
   min-height: max(100vh, calc(var(--moon) * 0.84 + 140px));
-  padding: 110px 0 60px;
+  padding: 110px 0 40px;
+}
+.cs_moon .container {
+  position: relative;
+}
+/* Menu, name, moon and galaxy share the same left and right edges */
+@media (min-width: 1600px) {
+  .cs_galaxy_page .cs_main_header .container,
+  .cs_moon .container,
+  .cs_journey .container {
+    max-width: 1504px;
+  }
 }
 .cs_moon_text {
   position: relative;
@@ -55,9 +67,10 @@
 }
 .cs_moon_stage {
   position: absolute;
-  top: calc(110px - var(--moon) * 0.08);
-  right: calc(2vw - var(--moon) * 0.08);
+  top: 50%;
+  right: calc(16px - var(--moon) * 0.08);
   width: var(--moon);
+  transform: translateY(-50%);
   aspect-ratio: 1;
 }
 .cs_moon_stage,
@@ -132,6 +145,14 @@
 }
 .cs_journey[data-galaxy="software"] {
   --accent: #c9adff;
+}
+
+.cs_journey_anchor {
+  position: absolute;
+  top: 0;
+}
+.cs_journey_download {
+  margin-top: 28px;
 }
 
 /* Category buttons */
@@ -324,12 +345,9 @@
 @media (max-width: 991px) {
   .cs_moon {
     --moon: min(116vw, 860px);
-    flex-direction: column;
+    display: block;
     min-height: 0;
     padding: 120px 0 30px;
-  }
-  .cs_moon .container {
-    order: -1;
   }
   .cs_moon_text,
   .cs_journey_head,
@@ -343,7 +361,8 @@
     position: relative;
     top: auto;
     right: auto;
-    flex: none;
+    margin-left: calc(50% - var(--moon) / 2);
+    transform: none;
   }
   .cs_journey {
     min-height: 0;
