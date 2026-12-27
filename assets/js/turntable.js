@@ -9,21 +9,38 @@
 
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Returns show(on): parts that are on screen get .is_in in turn, or all lose it
-  window.jphonReveal = function (section) {
+  // Returns show(on): parts that are on screen get .is_in in turn, or all lose it.
+  // line: how far down the screen a part starts, 1 = the bottom edge
+  window.jphonReveal = function (section, line) {
     var parts = [].slice.call(section.querySelectorAll('.cs_pop'));
     var next = 0; // when the next part may arrive
     return function (on) {
       var now = performance.now();
       parts.forEach(function (part) {
         if (part.classList.contains('is_in') === on) return;
-        if (on && part.getBoundingClientRect().top > window.innerHeight * 0.95) return;
+        if (on && part.getBoundingClientRect().top > window.innerHeight * (line || 0.95)) return;
         next = on ? Math.max(now, next + 170) : 0;
         part.style.transitionDelay = on ? Math.round(next - now) + 'ms' : '';
         part.classList.toggle('is_in', on);
       });
     };
   };
+
+  // Sections with nothing else to do: they arrive on the way down and start over
+  // once they are below the screen again
+  if (!calm.matches) {
+    [].forEach.call(document.querySelectorAll('.cs_arrive'), function (section) {
+      var reveal = window.jphonReveal(section, 0.85);
+      function check() {
+        reveal(section.getBoundingClientRect().top < window.innerHeight);
+      }
+      section.classList.add('is_ready');
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+      window.addEventListener('load', check);
+      check();
+    });
+  }
 
   // options: yaw, pitch, minPitch, maxPitch, reach() = pixels per radian, wake()
   window.jphonTurntable = function (stage, options) {
