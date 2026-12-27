@@ -1,176 +1,35 @@
 /*
-  Interactive CV moon (homepage, #journey)
-
-  The CV entries live in index.html as <li data-lat data-lon data-label data-group>.
-  Add, remove or edit an entry there and its landing site follows; nothing here
-  needs to change. The moon maps are loaded only when the section is close.
+  The moon that opens the homepage (#home): drag to turn it, sunlight follows the mouse.
+  Its maps are loaded only when the section is close.
 */
 (function () {
   'use strict';
 
-  var root = document.getElementById('journey');
+  var root = document.getElementById('home');
   if (!root || !window.IntersectionObserver) return;
 
   var stage = root.querySelector('.cs_moon_stage');
   var glCanvas = root.querySelector('.cs_moon_gl');
-  var routeCanvas = root.querySelector('.cs_moon_route');
-  var starCanvas = root.querySelector('.cs_journey_stars');
-  var tabs = [].slice.call(root.querySelectorAll('.cs_journey_tabs button'));
-  var prev = root.querySelector('.cs_journey_prev');
-  var next = root.querySelector('.cs_journey_next');
-  var count = root.querySelector('.cs_journey_count');
-  var status = root.querySelector('.cs_journey_status');
-  var route = routeCanvas.getContext('2d');
-  var starCtx = starCanvas.getContext('2d');
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  var RAD = Math.PI / 180;
   var RADIUS = 0.42; // moon radius as a share of the stage width
-  var ACCENT = '#83f0ff';
-
-  var sites = [].slice.call(root.querySelectorAll('.cs_journey_sites > li')).map(function (el) {
-    var lat = el.dataset.lat * RAD;
-    var lon = el.dataset.lon * RAD;
-    return {
-      el: el,
-      group: el.dataset.group,
-      label: el.dataset.label,
-      lat: lat,
-      lon: lon,
-      pos: [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)],
-    };
-  });
-  if (!sites.length) return;
-
-  var current = sites[0];
   var size = 0; // stage width in CSS pixels
-  var yaw = -current.lon - 2.4; // the moon turns into place on first view
-  var pitch = 0;
-  var target = null;
-  var spinX = 0;
-  var spinY = 0;
-  var clock = 0;
+  var visible = false;
+  var frame = 0;
+  var last = 0;
   var light = [-0.55, 0.45, 0.7];
   var lightTo = light.slice();
   var view = { sy: 0, cy: 1, sp: 0, cp: 1 };
 
-  /*------------------------------------------------------------
-    Landing sites and details panel
-  ------------------------------------------------------------*/
-  sites.forEach(function (site) {
-    var pin = document.createElement('button');
-    pin.type = 'button';
-    pin.className = 'cs_moon_pin';
-    var dot = document.createElement('span');
-    dot.className = 'cs_moon_dot';
-    var label = document.createElement('span');
-    label.className = 'cs_moon_label';
-    label.textContent = site.label;
-    pin.appendChild(dot);
-    pin.appendChild(label);
-    pin.addEventListener('click', function () { select(site); });
-    stage.appendChild(pin);
-    site.pin = pin;
+  var table = window.jphonTurntable(stage, {
+    yaw: calm.matches ? 0.4 : -2, // the moon turns into place on first view
+    pitch: 0.12,
+    minPitch: -1.1,
+    maxPitch: 1.1,
+    reach: function () { return size * RADIUS; },
+    wake: wake,
   });
-
-  function groupOf(site) {
-    return sites.filter(function (s) { return s.group === site.group; });
-  }
-
-  function select(site, silent) {
-    current = site;
-    var group = groupOf(site);
-    sites.forEach(function (s) {
-      s.el.classList.toggle('active', s === site);
-      s.pin.classList.toggle('active', s === site);
-      s.pin.classList.toggle('in_group', s.group === site.group);
-      s.pin.setAttribute('aria-pressed', s === site);
-    });
-    tabs.forEach(function (tab) {
-      tab.setAttribute('aria-pressed', tab.dataset.group === site.group);
-    });
-    var place = group.indexOf(site) + 1 + ' of ' + group.length;
-    count.textContent = place;
-    if (!silent) {
-      status.textContent = site.el.textContent.replace(/\s+/g, ' ').trim() + ', ' + place;
-    }
-
-    // turn the short way round
-    var turn = -site.lon - yaw;
-    turn -= Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
-    target = { yaw: yaw + turn, pitch: site.lat * 0.7 };
-    spinX = spinY = 0;
-    if (calm.matches) {
-      yaw = target.yaw;
-      pitch = target.pitch;
-      target = null;
-    }
-    wake();
-  }
-
-  function step(dir) {
-    var group = groupOf(current);
-    select(group[(group.indexOf(current) + dir + group.length) % group.length]);
-  }
-  prev.addEventListener('click', function () { step(-1); });
-  next.addEventListener('click', function () { step(1); });
-  tabs.forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      select(sites.filter(function (s) { return s.group === tab.dataset.group; })[0]);
-    });
-  });
-
-  /*------------------------------------------------------------
-    Drag to turn, and sunlight that follows the mouse
-  ------------------------------------------------------------*/
-  var drag = null;
-  var dragged = false;
-
-  stage.addEventListener('pointerdown', function (e) {
-    if (e.button !== 0 || !e.isPrimary) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp };
-    dragged = false;
-  });
-  stage.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var dx = e.clientX - drag.x;
-    var dy = e.clientY - drag.y;
-    if (!dragged) {
-      if (Math.abs(dx) + Math.abs(dy) < 6) return;
-      dragged = true;
-      target = null;
-      spinX = spinY = 0;
-      stage.setPointerCapture(e.pointerId);
-      stage.classList.add('dragging');
-    }
-    var turnX = dx / (size * RADIUS);
-    var turnY = dy / (size * RADIUS);
-    var dt = Math.max(0.008, (e.timeStamp - drag.time) / 1000);
-    yaw += turnX;
-    pitch = clampPitch(pitch + turnY);
-    spinX = spinX * 0.6 + (turnX / dt) * 0.4;
-    spinY = spinY * 0.6 + (turnY / dt) * 0.4;
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    drag.time = e.timeStamp;
-    wake();
-  });
-  function endDrag(e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    // no throw when the pointer rested before letting go
-    if (calm.matches || e.timeStamp - drag.time > 80) spinX = spinY = 0;
-    drag = null;
-    stage.classList.remove('dragging');
-  }
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
-  // letting go over a landing site after a drag must not select it
-  stage.addEventListener('click', function (e) {
-    if (!dragged || e.detail === 0) return;
-    dragged = false;
-    e.stopPropagation();
-    e.preventDefault();
-  }, true);
+  var greeted = false;
 
   window.addEventListener('pointermove', function (e) {
     if (!visible || e.pointerType === 'touch') return;
@@ -181,10 +40,6 @@
     lightTo = [x / far, y / far, 0.7];
     wake();
   }, { passive: true });
-
-  function clampPitch(v) {
-    return Math.max(-1.1, Math.min(1.1, v));
-  }
 
   /*------------------------------------------------------------
     WebGL moon
@@ -200,6 +55,7 @@
     'uniform sampler2D albedo, relief;',
     'uniform float radius, pixel;',
     'uniform vec3 light;',
+    'const vec3 glowColor = vec3(.51, .94, 1.), ground = vec3(1., .985, .96);',
     'uniform vec4 turn;', // sin/cos of yaw, sin/cos of pitch
     'const float PI = 3.14159265;',
     // view space to moon space
@@ -215,7 +71,7 @@
     // soft halo, stronger on the sunlit side, gone before the canvas ends
     '  float side = .5 + .5 * dot(s / max(d, .001), sun.xy);',
     '  float halo = exp(-(max(d, 1.) - 1.) * 16.) * (.07 + .3 * side) * smoothstep(1.18, 1.05, d);',
-    '  vec4 glow = vec4(vec3(.51, .94, 1.) * halo, halo * .5);',
+    '  vec4 glow = vec4(glowColor * halo, halo * .5);',
     '  vec3 v = vec3(s, sqrt(max(0., 1. - d * d)));',
     '  vec3 n = toMoon(v);',
     '  vec3 sunM = toMoon(sun);',
@@ -231,9 +87,9 @@
     '  float day = smoothstep(-.06, .22, dot(n, sunM));',
     '  float lit = max(dot(bump, sunM), 0.) * day;',
     '  a = pow(a, 1.35) * 1.75;',
-    '  vec3 c = vec3(1., .985, .96) * a * lit * 1.25;',
-    '  c += vec3(.36, .6, .72) * a * .085;', // earthshine on the night side
-    '  c += vec3(.51, .94, 1.) * pow(1. - v.z, 4.) * (.05 + .22 * side);',
+    '  vec3 c = ground * a * lit * 1.25;',
+    '  c += glowColor * a * .055;', // earthshine on the night side
+    '  c += glowColor * pow(1. - v.z, 4.) * (.05 + .22 * side);',
     '  c = 1. - exp(-c * 1.5);',
     '  color = mix(glow, vec4(c, 1.), edge);',
     '}',
@@ -317,7 +173,7 @@
         delete window.JPHON_MOON_MAPS;
         buildMoon();
       }).catch(function (err) {
-        // the plain moon drawn in CSS stays, with working landing sites
+        // the plain moon drawn in CSS stays
         console.warn('Moon maps:', err);
       });
     };
@@ -335,91 +191,8 @@
   }
 
   /*------------------------------------------------------------
-    Landing site positions, flight path and stars
-  ------------------------------------------------------------*/
-  function project(p) {
-    var x = p[0] * view.cy + p[2] * view.sy;
-    var z = p[2] * view.cy - p[0] * view.sy;
-    return {
-      x: size / 2 + x * size * RADIUS,
-      y: size / 2 - (p[1] * view.cp - z * view.sp) * size * RADIUS,
-      z: p[1] * view.sp + z * view.cp,
-    };
-  }
-
-  function drawPins() {
-    sites.forEach(function (site) {
-      var at = project(site.pos);
-      var show = Math.max(0, Math.min(1, (at.z - 0.08) * 5));
-      site.pin.style.transform = 'translate(' + at.x.toFixed(1) + 'px,' + at.y.toFixed(1) + 'px)';
-      site.pin.style.opacity = show;
-      site.pin.style.visibility = show ? 'visible' : 'hidden';
-      // keep names inside the stage
-      if (at.x > size * 0.6) site.pin.classList.add('flip');
-      else if (at.x < size * 0.54) site.pin.classList.remove('flip');
-    });
-  }
-
-  function drawRoute() {
-    var ratio = routeCanvas.width / size;
-    route.setTransform(ratio, 0, 0, ratio, 0, 0);
-    route.clearRect(0, 0, size, size);
-    route.lineWidth = 2;
-    route.strokeStyle = 'rgba(17, 17, 17, 0.7)';
-    route.fillStyle = ACCENT;
-    var group = groupOf(current);
-    var DOTS = 22;
-    for (var i = 0; i < group.length - 1; i++) {
-      var a = group[i].pos;
-      var b = group[i + 1].pos;
-      for (var k = 1; k < DOTS; k++) {
-        var t = k / DOTS;
-        var m = [0, 1, 2].map(function (n) { return a[n] * (1 - t) + b[n] * t; });
-        var lift = (1 + 0.07 * Math.sin(t * Math.PI)) / Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
-        var at = project(m.map(function (v) { return v * lift; }));
-        if (at.z < 0.05) continue;
-        // dark edge keeps the path readable on sunlit ground
-        route.globalAlpha = Math.min(1, at.z * 2);
-        route.beginPath();
-        route.arc(at.x, at.y, 1.8, 0, 7);
-        route.stroke();
-        route.fill();
-      }
-    }
-  }
-
-  var stars = [];
-  for (var n = 0; n < 170; n++) {
-    var depth = Math.random();
-    stars.push({
-      x: Math.random(), y: Math.random(), depth: depth,
-      size: 0.4 + depth * 1.1, beat: 0.4 + Math.random() * 1.2, phase: Math.random() * 7,
-    });
-  }
-  var starW = 0;
-  var starH = 0;
-  function drawStars() {
-    var ratio = starCanvas.width / starW;
-    starCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    starCtx.clearRect(0, 0, starW, starH);
-    starCtx.fillStyle = '#fff';
-    stars.forEach(function (s) {
-      var x = (s.x * starW + yaw * (10 + s.depth * 50)) % starW;
-      if (x < 0) x += starW;
-      starCtx.globalAlpha = 0.35 + 0.3 * Math.sin(clock * s.beat + s.phase);
-      starCtx.beginPath();
-      starCtx.arc(x, s.y * starH, s.size, 0, 7);
-      starCtx.fill();
-    });
-  }
-
-  /*------------------------------------------------------------
     Frame loop: runs only while the section is on screen
   ------------------------------------------------------------*/
-  var visible = false;
-  var frame = 0;
-  var last = 0;
-
   function wake() {
     if (visible && !frame) frame = requestAnimationFrame(tick);
   }
@@ -430,33 +203,25 @@
     last = now;
     var still = calm.matches;
 
-    if (target) {
-      var ease = 1 - Math.exp(-dt * 3);
-      yaw += (target.yaw - yaw) * ease;
-      pitch += (target.pitch - pitch) * ease;
-      if (Math.abs(target.yaw - yaw) + Math.abs(target.pitch - pitch) < 0.0005) target = null;
-    } else if (!drag) {
-      yaw += spinX * dt;
-      pitch = clampPitch(pitch + spinY * dt);
-      var slow = Math.exp(-dt * 2.2);
-      spinX *= slow;
-      spinY *= slow;
+    if (!greeted) {
+      greeted = true;
+      table.goTo(0.4, 0.12);
     }
-    if (!still && !drag) clock += dt;
+    var before = table.yaw;
+    table.step(dt);
+    if (!still && !table.dragging()) table.yaw += dt * 0.035; // slow idle turn
+    // the galaxy behind drifts along (galaxy.js)
+    window.JPHON_SKY_TURN = (window.JPHON_SKY_TURN || 0) + table.yaw - before;
 
     var follow = still ? 1 : 1 - Math.exp(-dt * 5);
     for (var i = 0; i < 3; i++) light[i] += (lightTo[i] - light[i]) * follow;
 
-    var sway = still ? 0 : Math.sin(clock * 0.35) * 0.09;
-    view.sy = Math.sin(yaw + sway);
-    view.cy = Math.cos(yaw + sway);
-    view.sp = Math.sin(pitch);
-    view.cp = Math.cos(pitch);
+    view.sy = Math.sin(table.yaw);
+    view.cy = Math.cos(table.yaw);
+    view.sp = Math.sin(table.pitch);
+    view.cp = Math.cos(table.pitch);
 
     drawMoon();
-    drawRoute();
-    drawPins();
-    drawStars();
     if (!still) wake(); // with reduced motion, draw only when something changes
     else last = 0;
   }
@@ -464,18 +229,13 @@
   function resize() {
     var ratio = Math.min(window.devicePixelRatio || 1, 2);
     size = stage.clientWidth;
-    glCanvas.width = glCanvas.height = routeCanvas.width = routeCanvas.height = Math.round(size * ratio);
-    starW = root.clientWidth;
-    starH = root.clientHeight;
-    starCanvas.width = Math.round(starW * ratio);
-    starCanvas.height = Math.round(starH * ratio);
+    // the maps hold no more detail than this, so spare the graphics card
+    glCanvas.width = glCanvas.height = Math.min(1700, Math.round(size * ratio));
     wake();
   }
 
-  root.classList.add('is_ready');
-  select(current, true);
   resize();
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(root);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize', resize);
 
   new IntersectionObserver(function (entries) {

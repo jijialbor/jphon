@@ -1,36 +1,137 @@
-/* Interactive CV moon (homepage, #journey) */
-.cs_journey {
-  position: relative;
-  overflow: hidden;
-  padding: 100px 0;
+/* Homepage: galaxy background, opening moon (#home) and CV galaxies (#journey) */
+.cs_galaxy_page,
+.cs_galaxy_page .cs_ternary_bg {
+  background-color: transparent;
 }
-.cs_journey_stars {
+.cs_galaxy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background-color: #0b0c10;
+  pointer-events: none;
+}
+.cs_galaxy_band {
+  position: absolute;
+  top: -6%;
+  left: -6%;
+  width: 112%;
+  height: 124%;
+}
+.cs_galaxy_stars {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Moon */
+.cs_moon {
+  --moon: min(68vw, max(106vh, 900px)); /* stage width; the moon fills 84% of it */
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: max(100vh, calc(var(--moon) * 0.84 + 140px));
+  padding: 110px 0 60px;
+}
+.cs_moon_text {
+  position: relative;
+  z-index: 2;
+  max-width: min(460px, 34vw);
+}
+.cs_moon_name {
+  margin: 4px 0 18px;
+  font-size: clamp(54px, 6.4vw, 100px);
+  line-height: 1.05;
+}
+.cs_moon_roles {
+  margin: 0 0 36px;
+  font-size: 18px;
+}
+.cs_moon_stage {
+  position: absolute;
+  top: calc(110px - var(--moon) * 0.08);
+  right: calc(2vw - var(--moon) * 0.08);
+  width: var(--moon);
+  aspect-ratio: 1;
+}
+.cs_moon_stage,
+.cs_map_stage {
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+          user-select: none;
+}
+.cs_moon_stage.dragging,
+.cs_map_stage.dragging {
+  cursor: grabbing;
+}
+/* Simple moon shown while the maps load, and kept where WebGL is missing */
+.cs_moon_stage::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #8d8f92, #45474a 45%, #17181a 78%);
+  transition: opacity 0.8s ease;
+}
+.cs_moon_stage.has_moon::before {
+  opacity: 0;
+}
+.cs_moon_gl,
+.cs_map_gl,
+.cs_map_path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cs_map_path {
   pointer-events: none;
 }
-.cs_journey_grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  grid-template-areas: "head stage" "body stage";
-  grid-template-rows: auto 1fr;
-  gap: 32px 40px;
+.cs_moon_gl {
+  opacity: 0;
+  transition: opacity 0.8s ease;
 }
-.cs_journey_head {
-  grid-area: head;
-  align-self: end;
-  padding-top: 24px;
+.has_moon .cs_moon_gl {
+  opacity: 1;
+}
+
+/* Journey */
+.cs_journey {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  padding: 120px 0 70px;
+}
+.cs_journey_head,
+.cs_journey_body {
+  position: relative;
+  z-index: 2;
+  max-width: min(440px, 34vw);
 }
 .cs_journey_hint {
-  margin: 18px 0 0;
-  text-wrap: balance;
-  max-width: 420px;
+  margin: 16px 0 28px;
 }
-.cs_journey_body {
-  grid-area: body;
+.cs_map_stage {
+  position: absolute;
+  inset: 0;
+}
+.cs_journey:not(.is_ready) .cs_map_stage {
+  display: none;
+}
+
+/* Each galaxy has its own light */
+.cs_journey[data-galaxy="education"] {
+  --accent: #ffc978;
+}
+.cs_journey[data-galaxy="software"] {
+  --accent: #c9adff;
 }
 
 /* Category buttons */
@@ -137,55 +238,8 @@
   white-space: nowrap;
 }
 
-/* Moon */
-.cs_moon_stage {
-  grid-area: stage;
-  justify-self: end;
-  align-self: center;
-  position: relative;
-  width: 100%;
-  max-width: 720px;
-  aspect-ratio: 1;
-  cursor: grab;
-  touch-action: pan-y;
-  -webkit-user-select: none;
-          user-select: none;
-}
-.cs_moon_stage.dragging {
-  cursor: grabbing;
-}
-/* Simple moon shown while the maps load, and kept where WebGL is missing */
-.cs_moon_stage::before {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 30%, #8d8f92, #45474a 45%, #17181a 78%);
-  transition: opacity 0.8s ease;
-}
-.cs_moon_stage.has_moon::before {
-  opacity: 0;
-}
-.cs_moon_gl,
-.cs_moon_route {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.cs_moon_gl {
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-.has_moon .cs_moon_gl {
-  opacity: 1;
-}
-.cs_moon_route {
-  pointer-events: none;
-}
-
-/* Landing sites */
-.cs_moon_pin {
+/* Stars that hold the CV entries */
+.cs_map_pin {
   position: absolute;
   top: -22px;
   left: -22px;
@@ -197,61 +251,53 @@
   cursor: pointer;
   transition: none;
 }
-.cs_moon_dot {
+.cs_map_dot {
   position: absolute;
   inset: 16px;
   border-radius: 50%;
   background-color: #fff;
-  box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.55);
+  box-shadow: 0 0 14px 3px var(--accent);
   transition: inset 0.3s ease, background-color 0.3s ease;
 }
-.cs_moon_pin:hover .cs_moon_dot,
-.cs_moon_pin.active .cs_moon_dot {
+.cs_map_pin:hover .cs_map_dot,
+.cs_map_pin.active .cs_map_dot {
   inset: 14px;
   background-color: var(--accent);
 }
-.cs_moon_pin.active .cs_moon_dot::after {
+.cs_map_pin.active .cs_map_dot::after {
   content: "";
   position: absolute;
   inset: -9px;
   border: 1.5px solid var(--accent);
   border-radius: 50%;
 }
-.cs_moon_label {
+.cs_map_label {
   position: absolute;
   top: 50%;
   left: 38px;
   transform: translateY(-50%);
   padding: 3px 10px;
   border-radius: 7px;
-  background-color: rgba(17, 17, 17, 0.78);
+  background-color: rgba(11, 12, 16, 0.82);
   color: #fff;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
 }
-.cs_moon_pin.flip .cs_moon_label {
+.cs_map_pin.flip .cs_map_label {
   right: 38px;
   left: auto;
 }
-.cs_moon_pin.in_group .cs_moon_label,
-.cs_moon_pin:hover .cs_moon_label,
-.cs_moon_pin:focus-visible .cs_moon_label {
-  opacity: 1;
-}
-.cs_moon_pin.active {
+.cs_map_pin.active {
   z-index: 2;
 }
-.cs_moon_pin.active .cs_moon_label {
+.cs_map_pin.active .cs_map_label {
   left: 46px;
   background-color: var(--accent);
   color: var(--web-wash);
 }
-.cs_moon_pin.active.flip .cs_moon_label {
+.cs_map_pin.active.flip .cs_map_label {
   right: 46px;
   left: auto;
 }
@@ -259,29 +305,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.cs_moon_pin:focus-visible {
+.cs_map_pin:focus-visible {
   border-radius: 50%;
 }
 
-@media (max-width: 991px) {
-  .cs_journey {
-    padding: 75px 0;
+@media (max-width: 1300px) {
+  .cs_journey_body {
+    max-width: 37vw;
   }
-  .cs_journey_grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "stage" "body";
-    grid-template-rows: none;
-    gap: 26px;
-  }
-  .cs_journey_head {
-    padding-top: 0;
-  }
-  .cs_moon_stage {
-    justify-self: center;
-    max-width: 560px;
-  }
-}
-@media (max-width: 575px) {
   .cs_journey_tabs {
     gap: 8px;
   }
@@ -289,12 +320,65 @@
     padding: 9px 12px;
     font-size: 15px;
   }
-  .cs_moon_label {
-    font-size: 14px;
-    padding: 2px 8px;
+}
+@media (max-width: 991px) {
+  .cs_moon {
+    --moon: min(116vw, 860px);
+    flex-direction: column;
+    min-height: 0;
+    padding: 120px 0 30px;
+  }
+  .cs_moon .container {
+    order: -1;
+  }
+  .cs_moon_text,
+  .cs_journey_head,
+  .cs_journey_body {
+    max-width: none;
+  }
+  .cs_moon_roles {
+    margin-bottom: 26px;
+  }
+  .cs_moon_stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    flex: none;
+  }
+  .cs_journey {
+    min-height: 0;
+    padding: 70px 0 60px;
+  }
+  .cs_journey_hint {
+    margin-bottom: 0;
+  }
+  .cs_map_stage {
+    position: relative;
+    inset: auto;
+    width: 100vw;
+    height: min(92vw, 620px);
+    margin-left: calc(50% - 50vw);
+  }
+}
+@media (max-width: 575px) {
+  .cs_map_label,
+  .cs_map_pin.flip .cs_map_label,
+  .cs_map_pin.active .cs_map_label,
+  .cs_map_pin.active.flip .cs_map_label {
+    top: 34px;
+    right: auto;
+    left: 50%;
+    padding: 1px 7px;
+    font-size: 13px;
+    transform: translateX(calc(-50% + var(--shift, 0px)));
+  }
+  .cs_map_pin.active .cs_map_label {
+    top: 42px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .cs_moon *,
+  .cs_moon *::before,
   .cs_journey *,
   .cs_journey *::before {
     transition: none !important;
