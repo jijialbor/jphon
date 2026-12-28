@@ -3112,7 +3112,17 @@ hr {
 }
 
 .cs_site_branding {
-  display: inline-block;
+  display: block;
+}
+.cs_site_branding img {
+  display: block;
+  width: 144px;
+  height: auto;
+}
+@media (max-width: 1199px) {
+  .cs_site_branding img {
+    width: 120px;
+  }
 }
 .cs_site_branding + .cs_nav {
   margin-left: 80px;
@@ -3164,9 +3174,9 @@ hr {
     display: -webkit-box;
     display: -ms-flexbox;
     display: flex;
-    -webkit-box-pack: center;
-        -ms-flex-pack: center;
-            justify-content: center;
+    -webkit-box-pack: start;
+        -ms-flex-pack: start;
+            justify-content: flex-start;
     -webkit-box-align: center;
         -ms-flex-align: center;
             align-items: center;

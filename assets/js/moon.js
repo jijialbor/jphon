@@ -1,6 +1,7 @@
 /*
   The moon that opens the homepage (#home): drag to turn it, sunlight follows the mouse,
-  scrolling down sends it away into space until About Me pops up in its place,
+  scrolling down sends it away until it becomes the "o" of the Jphon logo, then
+  the logo leaves and About Me pops up in its place,
   scrolling up brings it back.
   Its maps are loaded only when the section is close: small ones first, then sharp ones.
 */
@@ -17,6 +18,8 @@
   var RADIUS = 0.42; // moon radius as a share of the stage width
   var size = 0; // stage width in CSS pixels
   var near = 1; // size of the moon while it flies away, 1 = full
+  var shift = { x: 0, y: 0 }; // from the middle of the screen to its place in the logo
+  var mark = 0; // 0 = the moon, 1 = the "o" of the logo
   var ratio = 1; // canvas pixels per CSS pixel
   var middle = { x: 0, y: 0 }; // of the moon, in CSS pixels on the canvas
   var visible = false;
@@ -47,9 +50,15 @@
   }, { passive: true });
 
   /*------------------------------------------------------------
-    Scrolling away: 0 = right here, 1 = gone
+    Scrolling away: 0 = right here, 1 = gone. On the way the camera backs off until
+    the moon is the "o" of the logo; the letters are fixed to it and come into view.
   ------------------------------------------------------------*/
-  var FAR = 0.7; // About Me pops up here
+  var LANDED = 0.55; // the moon is the "o" from here
+  var LEAVES = 0.76; // until here, then the whole logo moves off
+  var FAR = 0.88; // About Me pops up here
+  // the "o" in the logo: radius as a share of the logo width, middle in radii from the logo's middle
+  var O = { r: 0.09172, x: 2.208, y: -0.1103 };
+  var logo = root.querySelector('.cs_moon_logo_in');
   var away = 0;
   var about = document.getElementById('about');
   var reveal = window.jphonReveal(about); // its parts arrive one after another
@@ -64,10 +73,34 @@
     if (now === away) return;
     table.yaw += (now - away) * 1.6; // it turns as it goes
     away = now;
-    near = 1 / (1 + 24 * away * away);
-    stage.style.transform = 'scale(' + near.toFixed(4) + ')';
-    wake();
+    pose();
     root.classList.toggle('is_far', away >= FAR);
+  }
+
+  function ramp(from, to, x) {
+    x = Math.max(0, Math.min(1, (x - from) / (to - from)));
+    return x * x * (3 - 2 * x);
+  }
+
+  function pose() {
+    if (!size || calm.matches) return;
+    var trip = ramp(0, LANDED, away);
+    var leaving = 1 - 0.7 * Math.max(0, (away - LEAVES) / (1 - LEAVES));
+    var o = logo.offsetWidth * O.r; // radius of the finished "o"
+    near = Math.pow(o / (size * RADIUS), trip) * leaving;
+    var radius = size * RADIUS * near;
+    shift.x = O.x * o * trip * leaving;
+    shift.y = O.y * o * trip * leaving;
+    mark = ramp(0.8, 1, trip);
+    stage.style.transform = 'translate(' + shift.x.toFixed(2) + 'px,' + shift.y.toFixed(2) + 'px) scale(' + near.toFixed(5) + ')';
+
+    var seen = ramp(0.45, 0.85, trip);
+    logo.style.visibility = seen ? 'visible' : 'hidden';
+    logo.style.opacity = seen.toFixed(3);
+    logo.style.transform = 'translate(' + (shift.x - O.x * radius).toFixed(2) + 'px,' +
+      (shift.y - O.y * radius).toFixed(2) + 'px) scale(' + (radius / o).toFixed(5) + ')';
+    root.classList.toggle('is_logo', mark > 0.5);
+    wake();
   }
   window.addEventListener('scroll', leave, { passive: true });
   window.addEventListener('resize', leave);
@@ -87,6 +120,8 @@
     'uniform sampler2D albedo, east, north;',
     'uniform vec3 place;', // middle and radius of the moon in canvas pixels
     'uniform vec3 light;',
+    'uniform float mark;', // 1 = shaped and lit like the "o" of the logo
+    'const vec2 ball = vec2(.416, .4737);', // the small moon in it, in moon radii
     'const vec3 glowColor = vec3(.51, .94, 1.), ground = vec3(1., .985, .96);',
     'uniform vec4 turn;', // sin/cos of yaw, sin/cos of pitch
     'const float PI = 3.14159265;',
@@ -97,14 +132,20 @@
     '}',
     'void main(){',
     '  vec2 s = (gl_FragCoord.xy - place.xy) / place.z;',
+    '  float r = place.z, b = length(s - ball), tone = .815;',
+    '  float cut = mark * .5915, open = 1.;', // a round gap opens, a small moon sits in it
+    '  if (mark > 0.) {',
+    '    if (b < cut * .89) { r *= mark * .46; s = (s - ball) / (mark * .46); tone = .94; }',
+    '    else open = smoothstep(cut - .8 / r, cut + .8 / r, b);',
+    '  }',
     '  float d = length(s);',
     '  if (d > 1.18) { color = vec4(0.); return; }',
     '  vec3 sun = normalize(light);',
-    '  float edge = 1. - smoothstep(1. - 1.6 / place.z, 1., d);',
+    '  float edge = 1. - smoothstep(1. - 1.6 / r, 1., d);',
     // soft halo, stronger on the sunlit side, gone before the canvas ends
     '  float side = .5 + .5 * dot(s / max(d, .001), sun.xy);',
     '  float halo = exp(-(max(d, 1.) - 1.) * 16.) * (.07 + .3 * side) * smoothstep(1.18, 1.05, d);',
-    '  vec4 glow = vec4(glowColor * halo, halo * .5);',
+    '  vec4 glow = vec4(glowColor * halo, halo * .5) * (1. - mark);',
     '  vec3 v = vec3(s, sqrt(max(0., 1. - d * d)));',
     '  vec3 n = toMoon(v);',
     '  vec3 sunM = toMoon(sun);',
@@ -124,7 +165,8 @@
     '  c += glowColor * a * .055;', // earthshine on the night side
     '  c += glowColor * pow(1. - v.z, 4.) * (.05 + .22 * side);',
     '  c = 1. - exp(-c * 1.5);',
-    '  color = mix(glow, vec4(c, 1.), edge);',
+    '  c = mix(c, vec3(tone * (.68 + .24 * a)), mark);',
+    '  color = mix(glow, vec4(c, 1.), edge) * open;',
     '}',
   ].join('\n');
 
@@ -180,7 +222,7 @@
     gl.enableVertexAttribArray(p);
     gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
     uniforms = {};
-    [].concat(UNITS, 'place', 'light', 'turn').forEach(function (name) {
+    [].concat(UNITS, 'place', 'light', 'turn', 'mark').forEach(function (name) {
       uniforms[name] = gl.getUniformLocation(program, name);
     });
     textures = [];
@@ -253,7 +295,8 @@
   function drawMoon() {
     if (!gl) return;
     gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-    gl.uniform3f(uniforms.place, middle.x * ratio, glCanvas.height - middle.y * ratio, size * RADIUS * near * ratio);
+    gl.uniform3f(uniforms.place, (middle.x + shift.x) * ratio, glCanvas.height - (middle.y + shift.y) * ratio, size * RADIUS * near * ratio);
+    gl.uniform1f(uniforms.mark, mark);
     gl.uniform3f(uniforms.light, light[0], light[1], light[2]);
     gl.uniform4f(uniforms.turn, view.sy, view.cy, view.sp, view.cp);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -303,6 +346,7 @@
     // one canvas pixel for every screen pixel, so nothing is stretched
     glCanvas.width = Math.round(glCanvas.clientWidth * ratio);
     glCanvas.height = Math.round(glCanvas.clientHeight * ratio);
+    pose();
     wake();
   }
 

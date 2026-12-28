@@ -70,12 +70,67 @@
   }
 }
 
-/* Scrolling sends the moon away while it stays in the middle (moon.js adds
-   .flies). About Me lies over the end of that trip and pops out of the moon
-   once it is far enough (.is_far). */
+/* The Jphon logo without its "o": the shrinking moon takes that place */
+.cs_moon_logo {
+  display: none;
+}
+
+/* Scrolling sends the moon away until it is the "o" of the logo (moon.js adds
+   .flies), then the logo leaves too. About Me lies over the end of that trip
+   and pops up once the logo goes (.is_far). */
 @media (prefers-reduced-motion: no-preference) {
   .cs_moon.flies {
-    height: 175vh;
+    height: 290vh;
+  }
+  .cs_moon.flies .cs_moon_logo {
+    position: absolute;
+    inset: 0;
+    z-index: 2; /* above the dark fade behind the menu */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .cs_moon_logo_in {
+    position: relative;
+    flex: none;
+    width: min(86vw, 1100px, 150vh);
+    visibility: hidden;
+  }
+  .cs_moon_logo_in img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* The plain "o", only where the moon cannot be drawn with WebGL */
+  .cs_moon_logo_o {
+    position: absolute;
+    top: 27.7%;
+    left: 61.08%;
+    width: 18.34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side at 70.8% 26.3%, transparent 112%, #d0d0d0 113%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .cs_moon_logo_o::before {
+    content: "";
+    position: absolute;
+    top: 3.3%;
+    left: 47.8%;
+    width: 46%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: #f0f0f0;
+  }
+  .cs_moon.is_logo:not(.has_moon) .cs_moon_logo_o {
+    opacity: 1;
+  }
+  .cs_moon.is_logo:not(.has_moon) .cs_moon_stage::before {
+    opacity: 0;
   }
   .cs_moon.flies + #about {
     position: relative;
@@ -86,6 +141,7 @@
     transition: opacity 0.45s ease;
   }
   .cs_moon.is_far .cs_moon_stage,
+  .cs_moon.is_far .cs_moon_logo,
   .cs_moon.is_far .cs_moon_gl {
     opacity: 0;
     transition-duration: 0.45s;
