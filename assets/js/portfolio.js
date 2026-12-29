@@ -16,7 +16,13 @@
       });
       cards.forEach(function (card) {
         card.hidden = f !== 'all' && card.dataset.cats.split(' ').indexOf(f) < 0;
+        card.style.transition = 'none';
+        card.classList.remove('is_in');
       });
+      // the chosen projects arrive again (turntable.js looks on every scroll)
+      void document.body.offsetWidth;
+      cards.forEach(function (card) { card.style.transition = ''; });
+      window.dispatchEvent(new Event('scroll'));
     });
   });
 

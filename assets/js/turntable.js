@@ -18,9 +18,12 @@
       var now = performance.now();
       parts.forEach(function (part) {
         if (part.classList.contains('is_in') === on) return;
-        if (on && part.getBoundingClientRect().top > window.innerHeight * (line || 0.95)) return;
-        next = on ? Math.max(now, next + 170) : 0;
-        part.style.transitionDelay = on ? Math.round(next - now) + 'ms' : '';
+        var box = on && part.getBoundingClientRect();
+        if (on && !box.width && !box.height) return; // not shown, e.g. filtered out
+        if (on && box.top > window.innerHeight * (line || 0.95)) return;
+        var passed = on && box.bottom < 0; // above the screen: nobody waits for it
+        if (!passed) next = on ? Math.max(now, next + 170) : 0;
+        part.style.transitionDelay = on && !passed ? Math.round(next - now) + 'ms' : '';
         part.classList.toggle('is_in', on);
       });
     };
