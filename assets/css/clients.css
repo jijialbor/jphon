@@ -164,3 +164,19 @@
     transition: none;
   }
 }
+
+/* Everything arrives on the way down (turntable.js adds .is_ready and .is_in) */
+.cl_section h2 .cs_pop { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .cl_hero.is_ready .cs_pop:not(.is_in) { transform: translateY(46px); }
+  .cl_hero.is_ready .cl_figures .cs_pop:not(.is_in) { transform: scale(0.4); }
+  /* the pieces of a client fan out from one pile */
+  .cl_row.is_ready .cl_shots.cs_pop { transform: none; }
+  .cl_row.is_ready .cl_shots.cs_pop img { transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: inherit; }
+  .cl_row.is_ready .cl_shots.cs_pop:hover img { transition-duration: 0.4s; transition-delay: 0s; }
+  .cl_row.is_ready .cl_shots:not(.is_in) img:nth-child(1) { transform: rotate(-8deg); }
+  .cl_row.is_ready .cl_shots:not(.is_in) img:nth-child(2) { transform: translateX(-104%) rotate(-3deg); }
+  .cl_row.is_ready .cl_shots:not(.is_in) img:nth-child(3) { transform: translateX(-208%) rotate(4deg); }
+  .cl_row.is_ready .cl_shots:not(.is_in) img:nth-child(4) { transform: translateX(-312%) rotate(9deg); }
+  .cs_arrive.is_ready .cl_more .cs_pop:not(.is_in) { transform: translateY(46px); }
+}

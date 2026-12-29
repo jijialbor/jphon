@@ -16,11 +16,14 @@
     var next = 0; // when the next part may arrive
     return function (on) {
       var now = performance.now();
+      // at the very end of the page the last parts can not come any higher
+      var end = window.innerHeight + window.pageYOffset > document.documentElement.scrollHeight - 4;
+      var limit = end ? Infinity : window.innerHeight * (line || 0.95);
       parts.forEach(function (part) {
         if (part.classList.contains('is_in') === on) return;
         var box = on && part.getBoundingClientRect();
         if (on && !box.width && !box.height) return; // not shown, e.g. filtered out
-        if (on && box.top > window.innerHeight * (line || 0.95)) return;
+        if (on && box.top > limit) return;
         var passed = on && box.bottom < 0; // above the screen: nobody waits for it
         if (!passed) next = on ? Math.max(now, next + 170) : 0;
         part.style.transitionDelay = on && !passed ? Math.round(next - now) + 'ms' : '';
@@ -34,14 +37,15 @@
   if (!calm.matches) {
     [].forEach.call(document.querySelectorAll('.cs_arrive'), function (section) {
       var reveal = window.jphonReveal(section, 0.85);
+      var open = false; // the loading screen is still in front
       function check() {
-        reveal(section.getBoundingClientRect().top < window.innerHeight);
+        if (open) reveal(section.getBoundingClientRect().top < window.innerHeight);
       }
       section.classList.add('is_ready');
       window.addEventListener('scroll', check, { passive: true });
       window.addEventListener('resize', check);
       window.addEventListener('load', check);
-      check();
+      setTimeout(function () { open = true; check(); }, 500);
     });
   }
 

@@ -108,6 +108,20 @@
   .cs_arrive.is_ready .pf_card.cs_pop { transition-duration: 0.5s, 1s; }
   .cs_arrive.is_ready .pf_card.cs_pop:not(.is_in) { transform: translate(-60px, 110px) rotate(-9deg) scale(0.82); }
   .cs_arrive.is_ready .pf_card.cs_pop:nth-child(even):not(.is_in) { transform: translate(60px, 110px) rotate(9deg) scale(0.82); }
+  .pf_hero.is_ready .cs_pop:not(.is_in) { transform: translateY(46px); }
+  /* videos switch on like a screen, from a bright line */
+  .cs_arrive.is_ready .pf_video.cs_pop { transition-duration: 0.25s, 0.8s; }
+  .cs_arrive.is_ready .pf_video.cs_pop:not(.is_in) { transform: none; }
+  .cs_arrive.is_ready .pf_video .pf_video_frame {
+    transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), filter 0.9s ease;
+    transition-delay: inherit;
+  }
+  .cs_arrive.is_ready .pf_video:not(.is_in) .pf_video_frame { transform: scale(0.75, 0.015); filter: brightness(6); }
+  /* live photos flash on like stage lights */
+  .cs_arrive.is_ready .pf_live_item.cs_pop {
+    transition: opacity 0.2s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 1s ease;
+  }
+  .cs_arrive.is_ready .pf_live_item.cs_pop:not(.is_in) { transform: scale(0.7); filter: brightness(4); }
   .is_ready .pf_app.is_in .pf_app_img::after { animation: pf_shine 1.1s ease 0.9s; }
   .is_ready .pf_app.is_in ~ .pf_app.is_in .pf_app_img::after { animation-delay: 1.07s; }
   .is_ready .pf_app.is_in ~ .pf_app.is_in ~ .pf_app.is_in .pf_app_img::after { animation-delay: 1.24s; }
